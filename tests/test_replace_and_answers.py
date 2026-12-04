@@ -65,7 +65,10 @@ def test_invalid_and_invented_citations_are_removed(conn):
 def test_answer_without_any_valid_citation_is_not_shown(conn):
     llm = FakeLLM(reply=lambda m: "The compaction is 95 per cent [S42].")
     _, p = run_answer(conn, user(conn, "eng.pkg1"), "What is the compaction requirement for WMM?", llm)
-    assert p["type"] == "not_found"
+    assert "95 per cent" not in str(p)          # the invented answer never reaches the user
+    assert p["type"] == "not_found" or "did not give a cited answer" in p["note"]
+    _, p2 = run_answer(conn, user(conn, "eng.pkg1"), "What toll rate applies to cars at the toll plaza on PKG-2?", llm)
+    assert p2["type"] == "not_found"             # weak match: no fallback, just "not found"
 
 
 def test_no_answer_in_documents_gives_not_found_and_closest_passages(conn):
@@ -91,10 +94,31 @@ def test_fabricated_answer_to_absent_topic_is_not_shown(conn):
     assert p["type"] == "not_found"
 
 
-def test_model_saying_not_found_is_respected(conn):
+def test_model_saying_not_found_is_respected_when_match_is_weak(conn):
+    llm = FakeLLM(reply=lambda m: "NOT_FOUND")
+    _, p = run_answer(conn, user(conn, "eng.pkg1"),
+                      "Is fly ash permitted in the embankment between Km 22+000 and Km 25+500?", llm)
+    assert p["type"] == "not_found" and len(llm.calls) == 1
+
+
+def test_model_declining_a_strong_match_falls_back_to_the_quoted_passage(conn):
     llm = FakeLLM(reply=lambda m: "NOT_FOUND")
     _, p = run_answer(conn, user(conn, "eng.pkg1"), "What is the compaction requirement for WMM?", llm)
-    assert p["type"] == "not_found" and len(llm.calls) == 1
+    assert p["type"] == "answer" and "100 per cent" in p["answer"]
+    assert "did not give a cited answer" in p["note"]
+
+
+def test_followup_reaches_the_model_as_a_full_question(conn):
+    seen = {}
+    def reply(msgs):
+        seen["q"] = msgs[-1]["content"].split("Question:")[-1]
+        return "NOT_FOUND"
+    hist = [{"role": "user", "content": "What is the compaction requirement for WMM?",
+             "standalone_query": "What is the compaction requirement for WMM?"},
+            {"role": "assistant", "content": "..."}]
+    _, p = run_answer(conn, user(conn, "eng.pkg1"), "and for DBM?", FakeLLM(reply), history=hist)
+    assert seen["q"].strip().startswith("What is the compaction requirement for DBM?")
+    assert p["type"] == "answer" and "Marshall density" in p["answer"]
 
 
 def test_citations_map_to_retrieved_pages_not_model_text(conn):

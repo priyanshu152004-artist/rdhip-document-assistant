@@ -31,6 +31,7 @@ log = logging.getLogger("answer")
 NOT_FOUND_TOKEN = "NOT_FOUND"
 GATE_COVERAGE = 0.35          # below this the model is not called at all
 EXTRACTIVE_COVERAGE = 0.55    # stricter bar when answering without a model
+STRONG_COVERAGE = 0.65        # model said NOT_FOUND but passages match this well -> quote the passage
 
 SYSTEM_PROMPT = """You are the document assistant for a road construction project. You answer engineers'
 questions ONLY from the numbered source passages provided. Rules:
@@ -135,7 +136,10 @@ def standalone_query(llm, history: list[dict], message: str) -> tuple[str, dict]
               {"role": "user", "content": f"Conversation:\n{convo}\n\nLast message: {message}"}]
     try:
         q = llm.complete(prompt, max_tokens=600).strip().strip('"')
-        return (q or heuristic_standalone(prev, message)), dict(llm.last_usage or {})
+        # a rewrite that is empty or still a bare follow-up ("and for DBM?") is no rewrite
+        if not q or q.lower() == message.strip().lower() or (prev and FOLLOWUP_RE.match(q)):
+            q = heuristic_standalone(prev, message)
+        return q, dict(llm.last_usage or {})
     except Exception:
         return heuristic_standalone(prev, message), {}
 
@@ -467,8 +471,12 @@ def answer_question(conn, user, message: str, history: list[dict], as_on: str | 
         msgs = [{"role": "system", "content": SYSTEM_PROMPT}]
         for h in history[-4:]:
             msgs.append({"role": h["role"], "content": h["content"][:600]})
-        msgs.append({"role": "user", "content": f"Sources:\n\n{build_sources(result)}\n\nQuestion: {message}"
-                                                + (f"\n(Standalone form: {query})" if query != message else "")})
+        # The model gets the rewritten, self-contained question; a bare follow-up such as
+        # "and for DBM?" on its own made some models answer NOT_FOUND.
+        question = query if query != message else message
+        followup = (f'\n(The user typed "{message}" as a follow-up; answer the question above.)'
+                    if query != message else "")
+        msgs.append({"role": "user", "content": f"Sources:\n\n{build_sources(result)}\n\nQuestion: {question}{followup}"})
         try:
             buf = []
             for delta in llm.stream(msgs):
@@ -491,20 +499,31 @@ def answer_question(conn, user, message: str, history: list[dict], as_on: str | 
             yield {"type": "token", "text": text[i:i + 24]}
         model_used = "extractive (no LLM configured)"
 
-    not_found = text.strip().upper().startswith(NOT_FOUND_TOKEN) or not text.strip()
-    dropped: list[str] = []
-    if not not_found:
-        text, used, uncited = validate_citations(text, result)
-        text, dropped = drop_ungrounded(text, result, query + " " + message)
-        text, used, uncited = validate_citations(text, result)
-        if not used:                                  # an answer with no valid citation is not an answer
-            log.info("answer rejected: no valid citation; dropped=%d", len(dropped))
-            not_found = True
-        else:
-            text, used = enforce_rules(text, result, used)
-            text, used, uncited = validate_citations(text, result)
-    else:
-        used, uncited = [], []
+    def finalize(t: str):
+        """Citation and number checks. Returns (text, used, uncited, dropped, not_found)."""
+        if t.strip().upper().startswith(NOT_FOUND_TOKEN) or not t.strip():
+            return t, [], [], [], True
+        t, u, unc = validate_citations(t, result)
+        t, drp = drop_ungrounded(t, result, query + " " + message)
+        t, u, unc = validate_citations(t, result)
+        if not u:                                     # an answer with no valid citation is not an answer
+            log.info("answer rejected: no valid citation; dropped=%d", len(drp))
+            return t, [], [], drp, True
+        t, u = enforce_rules(t, result, u)
+        t, u, unc = validate_citations(t, result)
+        return t, u, unc, drp, False
+
+    text, used, uncited, dropped, not_found = finalize(text)
+    # The model declined (or gave no usable citation) although retrieval matched the question
+    # strongly: show the best matching passage, quoted with its citation, instead of "not found".
+    if not_found and model_used and llm is not None and (result.coverage >= STRONG_COVERAGE or has_exact):
+        ex = extractive_answer(conn, result)
+        t2, u2, unc2, d2, nf2 = finalize(ex)
+        if not nf2:
+            log.info("model declined at coverage %.2f; showing extractive answer", result.coverage)
+            text, used, uncited, dropped, not_found = t2, u2, unc2, d2, False
+            note = "The model did not give a cited answer, so the best matching passage is quoted instead."
+            yield {"type": "reset"}
     payload = build_payload(result, text, used, uncited, not_found)
     payload["standalone_query"] = query
     payload["dropped_sentences"] = dropped

@@ -114,7 +114,7 @@
           1
         ]
       ],
-      "latency_ms": 4,
+      "latency_ms": 5,
       "expected": [
         "GCC",
         4
@@ -186,7 +186,7 @@
           8
         ]
       ],
-      "latency_ms": 3,
+      "latency_ms": 4,
       "expected": [
         "GCC",
         8
@@ -216,7 +216,7 @@
           9
         ]
       ],
-      "latency_ms": 2,
+      "latency_ms": 3,
       "expected": [
         "GCC",
         9
@@ -292,7 +292,7 @@
           11
         ]
       ],
-      "latency_ms": 2,
+      "latency_ms": 3,
       "expected": [
         "GCC",
         11
@@ -782,7 +782,7 @@
           1
         ]
       ],
-      "latency_ms": 3,
+      "latency_ms": 4,
       "expected": [
         "CIR-05",
         1
@@ -832,7 +832,7 @@
           1
         ]
       ],
-      "latency_ms": 4,
+      "latency_ms": 5,
       "expected": [
         "QM",
         3
@@ -916,7 +916,7 @@
           9
         ]
       ],
-      "latency_ms": 4,
+      "latency_ms": 3,
       "expected": [
         "QM",
         4
