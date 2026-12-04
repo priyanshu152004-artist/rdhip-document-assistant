@@ -34,20 +34,24 @@ class OpenAICompatLLM:
             h["Authorization"] = f"Bearer {self.key}"
         return h
 
-    def complete(self, messages: list[dict], max_tokens: int = 300) -> str:
+    def _extra(self) -> dict:
+        return {"reasoning_effort": config.LLM_REASONING_EFFORT} if config.LLM_REASONING_EFFORT else {}
+
+    def complete(self, messages: list[dict], max_tokens: int = 600) -> str:
         r = requests.post(f"{self.base_url}/chat/completions", headers=self._headers(), timeout=config.LLM_TIMEOUT,
                           json={"model": self.model, "messages": messages, "temperature": 0,
-                                "max_tokens": max_tokens})
+                                "max_tokens": max_tokens, **self._extra()})
         if r.status_code >= 400:
             raise LLMError(f"LLM returned HTTP {r.status_code}: {r.text[:300]}")
         data = r.json()
         self.last_usage = data.get("usage") or {}
         return data["choices"][0]["message"]["content"] or ""
 
-    def stream(self, messages: list[dict], max_tokens: int = 900) -> Iterator[str]:
+    def stream(self, messages: list[dict], max_tokens: int | None = None) -> Iterator[str]:
         self.last_usage = {}
         body = {"model": self.model, "messages": messages, "temperature": config.LLM_TEMPERATURE,
-                "max_tokens": max_tokens, "stream": True, "stream_options": {"include_usage": True}}
+                "max_tokens": max_tokens or config.LLM_MAX_TOKENS, "stream": True,
+                "stream_options": {"include_usage": True}, **self._extra()}
         r = requests.post(f"{self.base_url}/chat/completions", headers=self._headers(), json=body,
                           stream=True, timeout=config.LLM_TIMEOUT)
         if r.status_code == 400 and "stream_options" in r.text:      # providers that reject it

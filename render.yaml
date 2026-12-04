@@ -25,10 +25,12 @@ services:
       - key: LLM_BASE_URL
         value: https://api.groq.com/openai/v1
       - key: LLM_MODEL
-        value: llama-3.3-70b-versatile
+        value: openai/gpt-oss-120b
+      - key: LLM_REASONING_EFFORT
+        value: low
       - key: LLM_API_KEY
         sync: false
       - key: PRICE_IN_PER_1M
-        value: "0.59"
+        value: "0.33"
       - key: PRICE_OUT_PER_1M
-        value: "0.79"
+        value: "0.71"

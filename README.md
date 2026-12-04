@@ -44,7 +44,7 @@ uvicorn app.main:app --port 8000
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/priyanshu152004-artist/rdhip-document-assistant)
 
 1. Click the button and sign in to Render with GitHub. Allow Render to read this repository.
-2. Render reads `render.yaml`. When it asks for `LLM_API_KEY`, paste a free Groq key, or leave it empty for
+2. Render reads `render.yaml`. When it asks for `LLM_API_KEY`, paste a Groq key, or leave it empty for
    extractive answers. Click **Deploy Blueprint**.
 3. The first build takes about 5–10 minutes: it installs OCR and indexes the sample PDFs inside the image. The
    app is then live at `https://rdhip-document-assistant.onrender.com`. If that name was taken, Render shows the
@@ -67,7 +67,7 @@ three variables in `.env`:
 
 | Provider | `LLM_BASE_URL` | `LLM_MODEL` (example) |
 |---|---|---|
-| **Groq (free tier, used during development)** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
+| **Groq (used for the deployed demo)** | `https://api.groq.com/openai/v1` | `openai/gpt-oss-120b` (also set `LLM_REASONING_EFFORT=low`) |
 | Google Gemini (free tier) | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-flash-latest` |
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
 | Local Ollama | `http://ollama:11434/v1` | `llama3.1:8b` (run `docker compose --profile ollama up`) |

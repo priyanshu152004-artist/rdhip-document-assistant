@@ -129,7 +129,7 @@ def standalone_query(llm, history: list[dict], message: str) -> tuple[str, dict]
                                             "layer names, chainages and dates. Reply with the question only."},
               {"role": "user", "content": f"Conversation:\n{convo}\n\nLast message: {message}"}]
     try:
-        q = llm.complete(prompt, max_tokens=120).strip().strip('"')
+        q = llm.complete(prompt, max_tokens=600).strip().strip('"')
         return (q or heuristic_standalone(prev, message)), dict(llm.last_usage or {})
     except Exception:
         return heuristic_standalone(prev, message), {}
