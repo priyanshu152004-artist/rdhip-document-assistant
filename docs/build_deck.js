@@ -82,12 +82,15 @@ async function icon(Comp, color, size = 256) {
   pres.addSection({ title: "Introduction" });
   let s = pres.addSlide({ masterName: "DARK_TITLE", sectionTitle: "Introduction" });
   s.addText("Project document assistant with cited answers", { placeholder: "title" });
-  s.addText("Assignment 3 · RAG chatbot for a road project — answers only from the documents, cites document and page, applies the latest amended rule, never leaks a restricted document", { placeholder: "body" });
-  [["4 / 4", "variants built"], ["56", "automated tests"], ["32 / 32", "eval pages hit in top 5"]].forEach(([v, k], i) => {
+  s.addText([
+    { text: "Assignment 3 · RAG chatbot for a road project — answers only from the documents, cites document and page, applies the latest amended rule, never leaks a restricted document", options: { breakLine: true } },
+    { text: "Live: rdhip-document-assistant.onrender.com · Code: github.com/priyanshu152004-artist/rdhip-document-assistant", options: { fontSize: 15, color: "F2C14E" } },
+  ], { placeholder: "body" });
+  [["4 / 4", "variants built"], ["62", "automated tests"], ["32 / 32", "eval pages hit in top 5"]].forEach(([v, k], i) => {
     txt(s, v, { x: 0.8 + i * 3.2, y: 5.5, w: 3, h: 0.7, fontSize: 36, bold: true, color: "F2C14E", fontFace: "Cambria" });
     txt(s, k, { x: 0.8 + i * 3.2, y: 6.2, w: 3, h: 0.4, fontSize: 14, color: "D7E6DE" });
   });
-  s.addNotes("Introduce the assignment: a chatbot over a road project's contract, specification, quality manual, circulars and minutes. Three headline numbers: all four variants, 56 tests, 32 of 32 evaluation pages retrieved.");
+  s.addNotes("Introduce the assignment: a chatbot over a road project's contract, specification, quality manual, circulars and minutes. Three headline numbers: all four variants, 62 tests, 32 of 32 evaluation pages retrieved.");
 
   // ---------------------------------------------------------------- 2 problem
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Introduction" });
@@ -135,9 +138,9 @@ async function icon(Comp, color, size = 256) {
     ["Python · Starlette · Uvicorn", "Best PDF / OCR / embedding ecosystem; small async server with native streaming"],
     ["SQLite: FTS5 + vectors", "Keyword index, vectors and metadata in one file — so the access filter is ONE WHERE clause for every search path. ~3k chunks: brute-force cosine in ms. Scales to Postgres + pgvector with the same clause"],
     ["bge-small (local) embeddings", "No key needed, baked into the image; any /embeddings API can be swapped in"],
-    ["Any OpenAI-compatible LLM", "Groq, Gemini, OpenAI or local Ollama by setting 3 env vars; extractive fallback with no key"],
+    ["Any OpenAI-compatible LLM", "Deployed with Groq openai/gpt-oss-120b; Gemini, OpenAI or local Ollama by setting 3 env vars; extractive fallback with no key"],
     ["Vanilla JS + PDF.js", "No build step; citation opens the PDF at the page with stored highlight boxes"],
-    ["docker compose up", "One command; 26 sample PDFs seeded and indexed on first start"],
+    ["docker compose up · Render", "One command locally; live on Render free plan with the index built into the image"],
   ];
   stack.forEach(([h, b], i) => {
     const col = i % 2, row = Math.floor(i / 2);
@@ -269,9 +272,9 @@ async function icon(Comp, color, size = 256) {
 
   // ---------------------------------------------------------------- 11 tests
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Variants and results" });
-  s.addText("56 automated tests, security and robustness", { placeholder: "title" });
-  s.addChart(pres.charts.BAR, [{ name: "Tests", labels: ["Answers, replace, follow-ups", "Variants A–D", "Chunking & OCR", "HTTP API security", "Access filter", "Amendment rule"],
-    values: [16, 12, 8, 8, 7, 6] }], {
+  s.addText("62 automated tests, security and robustness", { placeholder: "title" });
+  s.addChart(pres.charts.BAR, [{ name: "Tests", labels: ["Answers, replace, follow-ups", "Variants A–D", "Chunking & OCR", "HTTP API security", "Access filter", "Amendment rule", "Config"],
+    values: [19, 12, 8, 8, 7, 6, 2] }], {
     x: 0.6, y: 1.4, w: 6.0, h: 4.4, barDir: "bar", chartColors: [HEX.accent2], showValue: true, dataLabelPosition: "outEnd",
     dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFontSize: 12, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
     catAxisLabelColor: HEX.dk1, catAxisLabelFontSize: 12, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
@@ -299,7 +302,8 @@ async function icon(Comp, color, size = 256) {
     { text: "Documents belong to ALL or one package; head office and admin see everything", options: { bullet: true, breakLine: true } },
     { text: "Circulars amend one named clause of one document; in force from their effective date", options: { bullet: true, breakLine: true } },
     { text: "Rank: contract > specification > quality manual > minutes/letters > plans/registers", options: { bullet: true, breakLine: true } },
-    { text: "Next: load the Rodic set, rerun eval with the panel key, move to Postgres + pgvector beyond ~100k chunks", options: { bullet: true } },
+    { text: "Next: load the Rodic set, rerun eval with the panel key, move to Postgres + pgvector beyond ~100k chunks", options: { bullet: true, breakLine: true } },
+    { text: "Live: rdhip-document-assistant.onrender.com · demo users on the login page", options: { bullet: true } },
   ], { placeholder: "body", fontSize: 18, paraSpaceAfter: 8 });
   s.addNotes("Close on assumptions, all written in the README, and what I would do next. Offer to make a live change.");
 

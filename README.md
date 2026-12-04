@@ -5,6 +5,9 @@ This is Assignment 3 of the Full Stack Developer case study. It is a chatbot tha
 amended a clause, the bot answers with the amended rule. Documents that a user is not allowed to see are
 never shown to that user.
 
+**Live demo:** https://rdhip-document-assistant.onrender.com (Render free plan: the first visit after 15 idle
+minutes takes about a minute to wake up). Demo users are listed on the login page.
+
 It implements **all four variants (A, B, C and D)**, because the variant had not been assigned when this was built.
 See [Variants](#variants-a-b-c-d-all-implemented).
 

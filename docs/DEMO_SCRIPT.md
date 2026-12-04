@@ -1,7 +1,8 @@
 # Screen recording script (about 4 minutes)
 
-This is the backup video in case the live demo fails. Before you record, start the app and let indexing finish:
-run `docker compose up --build`, and wait until the Documents tab shows "26 ready". If you have a key, put it in
+This is the backup video in case the live demo fails. Record it on the live site
+(https://rdhip-document-assistant.onrender.com; open it a minute early to wake it) or locally after
+`docker compose up --build`, once the Documents tab shows "26 ready". If you have a key, put it in
 `.env`; the header should then show the model name. Use a 1440×900 window.
 
 | Time | Do | Say (short) |
@@ -17,7 +18,7 @@ run `docker compose up --build`, and wait until the Documents tab shows "26 read
 | 2:40–2:55 | *What is the warranty period for street lights?* | "Not in the documents, so the bot says so and shows the closest passages instead of guessing." |
 | 2:55–3:15 | *What does clause 13.3 say?* · *How many traffic marshals are needed at night work sites?* · WMM question again with **As on 01-06-2024** | "The variants: a named clause word for word; two minutes that disagree, shown side by side with dates; and an as-on date, where the old 98 per cent rule applies." |
 | 3:15–3:45 | Log in as **admin** → Documents. Upload `seed/corrections/minutes_mom-03_corrected.pdf`: code `MOM-03`, type Minutes, package `PKG-2`, issue date 2024-06-11, tick "corrected version". Wait for *ready*, then as eng.pkg2 ask *How much land is yet to be handed over between Km 31+200 and Km 33?* | "A corrected version replaces the old one in a single transaction. The answer now says 2.3 km; the old 1.8 km text is gone from the index." |
-| 3:45–4:00 | Admin tab | "Feedback with comments, and time and cost per answer. There are 56 automated tests, and the evaluation set hits the right page in the top 5 for 32 of 32 questions." |
+| 3:45–4:00 | Admin tab | "Feedback with comments, and time and cost per answer. There are 62 automated tests, and the evaluation set hits the right page in the top 5 for 32 of 32 questions." |
 
 **Fallback if something fails live:** `python scripts/panel_scenario.py` runs the whole panel scenario against the
 running app and prints PASS or FAIL for each check.
