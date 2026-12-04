@@ -279,7 +279,7 @@ async def chat(request: Request):
                     final = ev["payload"]
                 else:
                     yield sse(ev)
-            content = final["answer"] if final["type"] == "answer" else "Not found in the documents."
+            content = final["answer"] if final["type"] in ("answer", "chat") else "Not found in the documents."
             with db.session() as c2:
                 c2.execute("UPDATE messages SET standalone_query=? WHERE id=?", (final["standalone_query"], user_msg_id))
                 mid = c2.execute(

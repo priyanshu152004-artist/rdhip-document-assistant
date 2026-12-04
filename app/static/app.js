@@ -204,7 +204,12 @@ function renderAnswerText(text, cites) {
 function renderFinal(el, p, fb = {}) {
   const cites = p.citations || {};
   let html = "";
-  if (p.type === "not_found") {
+  if (p.type === "chat") {
+    html += `<div class="answer"><p>${esc(p.answer)}</p></div>`;
+    if ((p.examples || []).length) {
+      html += `<div class="examples left">${p.examples.map((q) => `<button class="example" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+    }
+  } else if (p.type === "not_found") {
     html += `<div class="block notfound"><h4>Not found in the documents</h4>
       <div>I could not find an answer to this in the documents you are allowed to see${p.as_on ? ` (as on ${esc(p.as_on)})` : ""}. The closest passages are below.</div>
       <div class="closest">${(p.closest || []).map((c) => `<div class="passage">${citeChip(c.label, c)} ${esc(c.text.slice(0, 260))}${c.text.length > 260 ? "…" : ""}</div>`).join("") || '<div class="muted">No related passages.</div>'}</div></div>`;
@@ -249,6 +254,7 @@ function renderFinal(el, p, fb = {}) {
   </div>`;
   el.innerHTML = html;
   $$(".cite", el).forEach((b) => b.onclick = () => openCitation(b.dataset));
+  $$(".example[data-q]", el).forEach((b) => b.onclick = () => { $("#question").value = b.dataset.q; $("#composer").requestSubmit(); });
   $$(".fb button", el).forEach((b) => b.onclick = () => askFeedback(el, p.message_id, +b.dataset.r, fb.comment));
 }
 

@@ -382,11 +382,69 @@ def build_payload(result: SearchResult, text: str, used: list[str], uncited: lis
     return payload
 
 
+# --------------------------------------------------------------- small talk --
+GREETING_RE = re.compile(
+    r"^\s*(hi+|hii+|hello+|hey+|hola|namaste|namaskar|good\s+(morning|afternoon|evening)|yo|sup|hlo|helo)\b[\s!.,?]*"
+    r"(there|bot|assistant|team)?[\s!.,?]*$", re.I)
+THANKS_RE = re.compile(r"^\s*(thanks?|thank\s+you|thx|ty|ok(ay)?|cool|great|nice|got\s+it|bye|goodbye)\b[\s!.,]*\w*[\s!.]*$", re.I)
+HELP_RE = re.compile(
+    r"^\s*(help|what\s+can\s+you\s+do|who\s+are\s+you|what\s+are\s+you|how\s+(do|can)\s+i\s+use\s+(you|this)|"
+    r"what\s+do\s+you\s+do)\b[\s?!.]*$", re.I)
+
+HELP_TEXT = ("I answer questions about the project documents (contract, specification, quality manual, circulars, "
+             "minutes and letters). Every statement I make is cited to a document and page, and clicking a citation "
+             "opens the PDF at that spot. When a circular has amended a clause, I give the amended rule. If the "
+             "documents don't answer a question, I say so instead of guessing.")
+
+
+GREETING_PREFIX_RE = re.compile(
+    r"^\s*(hi+|hello+|hey+|namaste|good\s+(morning|afternoon|evening)|dear\s+\w+|please)\b[\s,!.:-]*", re.I)
+
+
+def strip_greeting(message: str) -> str:
+    """'hi, what is ...' -> 'what is ...' so the greeting does not skew search."""
+    rest = GREETING_PREFIX_RE.sub("", message, count=1)
+    return rest if len(rest.split()) >= 2 else message
+
+
+def small_talk_reply(message: str, user) -> str | None:
+    """Greetings, thanks and 'what can you do' get a fixed reply. They are not
+    questions about the documents, so they make no factual claim to cite."""
+    m = message.strip()
+    if len(m) > 60:
+        return None
+    if GREETING_RE.match(m):
+        return f"Hello {user.display_name}! {HELP_TEXT}"
+    if HELP_RE.match(m):
+        return HELP_TEXT
+    if THANKS_RE.match(m):
+        return "You're welcome. Ask me anything else about the project documents."
+    return None
+
+
+SMALL_TALK_EXAMPLES = [
+    "What is the compaction requirement for WMM?",
+    "What does clause 13.3 say?",
+    "How often should field density be tested on WMM?",
+    "Which quarry is approved for PKG-3 and what is its Los Angeles abrasion value?",
+]
+
+
 # --------------------------------------------------------------------- run --
 def answer_question(conn, user, message: str, history: list[dict], as_on: str | None, llm) -> Iterator[dict]:
     """Generator of events: {"type":"status"|"token"|"final", ...}."""
     t0 = time.time()
     usage = {"prompt_tokens": 0, "completion_tokens": 0}
+    reply = small_talk_reply(message, user)
+    if reply:
+        yield {"type": "token", "text": reply}
+        yield {"type": "final", "payload": {
+            "type": "chat", "answer": reply, "examples": SMALL_TALK_EXAMPLES, "citations": {},
+            "uncited_sentences": [], "dropped_sentences": [], "as_on": as_on, "coverage": None,
+            "standalone_query": message, "note": None, "model": None, "usage": usage, "cost_usd": 0.0,
+            "latency_ms": int((time.time() - t0) * 1000), "retrieved": []}}
+        return
+    message = strip_greeting(message)
 
     def add_usage(u):
         usage["prompt_tokens"] += int(u.get("prompt_tokens") or 0)

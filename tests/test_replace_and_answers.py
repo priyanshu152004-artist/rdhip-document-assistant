@@ -173,3 +173,18 @@ def test_answer_with_fullwidth_brackets_is_kept(conn):
     llm = FakeLLM(reply=lambda m: "WMM is compacted with a smooth wheeled vibratory roller of 8 to 10 tonnes 【S1】.")
     _, p = run_answer(conn, user(conn, "eng.pkg1"), "What is the compaction requirement for WMM?", llm)
     assert p["type"] == "answer" and "[S1]" in p["answer"]
+
+
+def test_greetings_get_a_friendly_reply_not_not_found(conn):
+    llm = FakeLLM()
+    u = user(conn, "eng.pkg1")
+    for msg in ["hi", "Hello!", "hey there", "good morning", "what can you do?", "thanks"]:
+        _, p = run_answer(conn, u, msg, llm)
+        assert p["type"] == "chat", msg
+        assert p["answer"] and p["citations"] == {}
+    assert llm.calls == []                     # no model call, no document claims
+
+
+def test_questions_that_start_with_hi_are_still_answered_from_documents(conn):
+    _, p = run_answer(conn, user(conn, "eng.pkg1"), "hi, what is the compaction requirement for WMM?")
+    assert p["type"] == "answer" and any(c["code"] == "CIR-01" for c in p["citations"].values())
