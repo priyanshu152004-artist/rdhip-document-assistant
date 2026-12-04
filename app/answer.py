@@ -34,9 +34,12 @@ EXTRACTIVE_COVERAGE = 0.55    # stricter bar when answering without a model
 
 SYSTEM_PROMPT = """You are the document assistant for a road construction project. You answer engineers'
 questions ONLY from the numbered source passages provided. Rules:
-1. Every sentence of your answer must end with one or more citations of the passages it relies on, written
-   exactly as [S1] or [S1][S3]. Cite only labels that appear in the sources. Never invent a document name,
-   clause, page or figure.
+1. EVERY sentence of your answer, including sentences that explain a change or a date, must end with the
+   citations of the passages it relies on, written exactly as [S1] or [S1][S3] (square brackets, no spaces).
+   Never write a sentence without a citation. Cite only labels that appear in the sources. Never invent a
+   document name, clause, page or figure.
+   Example: "WMM must be compacted to 100 per cent of MDD [S1][S4]. Circular CIR-01 raised it from 98 per cent
+   with effect from 1 July 2024 [S4]."
 2. If the sources do not contain the answer, reply with exactly: NOT_FOUND
 3. If a passage is marked AMENDED, the amended wording from the circular is the rule in force. State the
    amended rule, cite BOTH the original clause and the circular, and say what changed (old value -> new value)
