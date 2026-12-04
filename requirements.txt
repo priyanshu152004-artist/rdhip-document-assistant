@@ -1,0 +1,14 @@
+starlette>=0.40,<2
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+requests>=2.31
+PyJWT>=2.8
+numpy>=1.26
+pdfplumber>=0.11
+pypdf>=4.0
+pytesseract>=0.3.10
+pdf2image>=1.17
+Pillow>=10.0
+reportlab>=4.0
+fastembed>=0.3
+pytest>=8.0

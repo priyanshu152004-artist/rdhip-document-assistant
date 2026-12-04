@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: OCR and PDF tools
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr poppler-utils
+      - name: Python packages
+        run: pip install -r requirements.txt
+      - name: Tests
+        env:
+          EMBEDDER: hashing
+        run: pytest -q
+      - name: Evaluation
+        env:
+          EMBEDDER: hashing
+        run: python eval/run_eval.py
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker compose build

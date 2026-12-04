@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RDHIP Document Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="login-view" class="login hidden">
+    <form id="login-form" class="login-card">
+      <div class="brand"><span class="logo">◧</span> RDHIP Document Assistant</div>
+      <p class="muted">Answers only from project documents, with page-level citations.</p>
+      <label>Username <input name="username" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Log in</button>
+      <p id="login-error" class="error" role="alert"></p>
+      <div id="demo-users" class="demo-users"></div>
+    </form>
+  </section>
+
+  <!-- App -->
+  <section id="app-view" class="app hidden">
+    <header class="topbar">
+      <div class="brand"><span class="logo">◧</span> RDHIP Document Assistant</div>
+      <nav class="tabs" role="tablist">
+        <button data-tab="chat" class="tab active" role="tab">Chat</button>
+        <button data-tab="docs" class="tab" role="tab">Documents</button>
+        <button data-tab="admin" class="tab admin-only hidden" role="tab">Admin</button>
+      </nav>
+      <div class="who">
+        <span id="model-badge" class="badge"></span>
+        <span id="user-badge" class="badge strong"></span>
+        <button id="logout" class="ghost">Log out</button>
+      </div>
+    </header>
+
+    <!-- Chat tab -->
+    <main id="tab-chat" class="tabpane chat-layout">
+      <aside class="sidebar">
+        <button id="new-chat" class="primary wide">+ New chat</button>
+        <ul id="conv-list" class="conv-list"></ul>
+      </aside>
+      <div class="chat-main">
+        <div id="messages" class="messages" aria-live="polite">
+          <div id="empty-state" class="empty">
+            <h2>Ask about the project documents</h2>
+            <p class="muted">Every statement is cited to a document and page. Click a citation to open the PDF at that page.</p>
+            <div class="examples">
+              <button class="example">What is the compaction requirement for WMM?</button>
+              <button class="example">What does clause 13.3 say?</button>
+              <button class="example">How often should field density be tested on WMM?</button>
+              <button class="example">How many traffic marshals are needed at night work sites?</button>
+              <button class="example">Which quarry is approved for PKG-3 and what is its Los Angeles abrasion value?</button>
+            </div>
+          </div>
+        </div>
+        <form id="composer" class="composer">
+          <textarea id="question" rows="2" placeholder="Ask a question… (Enter to send, Shift+Enter for a new line)" required></textarea>
+          <div class="composer-row">
+            <label class="ason" title="Use only documents and amendments in force on this date">
+              As on <input id="as-on" type="date">
+              <button type="button" id="clear-ason" class="link">today</button>
+            </label>
+            <button id="send" class="primary" type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+      <aside id="viewer" class="viewer hidden" aria-label="Document viewer">
+        <div class="viewer-head">
+          <div>
+            <div id="viewer-title" class="viewer-title"></div>
+            <div class="muted small"><span id="viewer-page"></span></div>
+          </div>
+          <div class="viewer-actions">
+            <button id="pg-prev" class="ghost" aria-label="Previous page">‹</button>
+            <button id="pg-next" class="ghost" aria-label="Next page">›</button>
+            <button id="viewer-close" class="ghost" aria-label="Close">✕</button>
+          </div>
+        </div>
+        <div id="viewer-body" class="viewer-body"><div id="page-wrap" class="page-wrap"></div></div>
+      </aside>
+    </main>
+
+    <!-- Documents tab -->
+    <main id="tab-docs" class="tabpane hidden pad">
+      <div class="admin-only hidden card">
+        <h3>Upload a document</h3>
+        <form id="upload-form" class="upload-grid">
+          <label>PDF file <input type="file" name="file" accept="application/pdf" required></label>
+          <label>Title <input name="title" placeholder="e.g. Circular CIR-07: ..." required></label>
+          <label>Document code <input name="code" placeholder="e.g. CIR-07 (blank = from title)"></label>
+          <label>Type
+            <select name="doc_type" id="doc-type">
+              <option value="contract">Contract conditions</option>
+              <option value="specification">Technical specification</option>
+              <option value="quality_manual">Quality manual</option>
+              <option value="circular">Circular (amends a clause)</option>
+              <option value="minutes">Minutes of meeting</option>
+              <option value="letter">Letter</option>
+              <option value="plan">Plan</option>
+              <option value="register">Register</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>Date of issue <input type="date" name="issue_date" required></label>
+          <label>Effective date <input type="date" name="effective_date"></label>
+          <label>Package <input name="package" value="ALL" placeholder="ALL or PKG-1"></label>
+          <label class="circ-only">Amends document (code) <input name="amends_code" placeholder="e.g. SPEC"></label>
+          <label class="circ-only">Amends clause <input name="amends_clause" placeholder="e.g. 4.12.3"></label>
+          <label class="check"><input type="checkbox" name="replace" value="1"> This is a corrected version that replaces the document with this code</label>
+          <div class="upload-actions"><button class="primary" type="submit">Upload and index</button><span id="upload-msg" class="small"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="row-between"><h3>Documents</h3><span class="muted small" id="docs-summary"></span></div>
+        <div class="table-wrap"><table class="grid" id="docs-table"></table></div>
+      </div>
+    </main>
+
+    <!-- Admin tab -->
+    <main id="tab-admin" class="tabpane hidden pad">
+      <div class="stats" id="stats"></div>
+      <div class="card"><h3>Feedback</h3><div class="table-wrap"><table class="grid" id="fb-table"></table></div></div>
+      <div class="card"><h3>Time and cost per answer</h3><div class="table-wrap"><table class="grid" id="metrics-table"></table></div></div>
+      <div class="card">
+        <h3>Users</h3>
+        <div class="table-wrap"><table class="grid" id="users-table"></table></div>
+        <form id="user-form" class="upload-grid">
+          <label>Username <input name="username" required></label>
+          <label>Display name <input name="display_name"></label>
+          <label>Password <input name="password" type="password" required minlength="6"></label>
+          <label>Role <select name="role"><option value="engineer">Engineer</option><option value="head_office">Head office</option><option value="admin">Admin</option></select></label>
+          <label>Packages <input name="packages" placeholder="PKG-1,PKG-3"></label>
+          <div class="upload-actions"><button class="primary" type="submit">Add user</button><span id="user-msg" class="small"></span></div>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+flowchart LR
+  UI["Web UI<br/>vanilla JS + PDF.js"] -- "JWT · SSE stream" --> API["Starlette API"]
+  Admin["Admin upload"] --> API
+  API --> Queue["documents.status = queued"]
+  Queue --> W["Indexer thread"]
+  W --> X["pdfplumber text + boxes<br/>Tesseract OCR<br/>tables kept whole"]
+  X --> C["Clause-aware chunker"] --> E["Embedder<br/>bge-small (local)"] --> DB[("SQLite<br/>chunks · FTS5 · vectors<br/>chats · feedback")]
+  API --> R["Retrieval"]
+  R -- "WHERE current AND ready<br/>AND package allowed<br/>AND effective ≤ as-on" --> DB
+  R --> H["BM25 + vector<br/>RRF fusion"]
+  H --> K["Clause pin · amendments<br/>table row · conflicts · coverage"]
+  K --> L["LLM (OpenAI-compatible)<br/>or extractive fallback"]
+  L --> V["Checks: citation map ·<br/>numbers grounded ·<br/>latest-rule & conflict notes"]
+  V --> API

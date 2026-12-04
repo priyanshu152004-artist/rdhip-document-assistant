@@ -1,0 +1,56 @@
+# One command:   docker compose up --build
+# Then open      http://localhost:8000
+#
+# LLM settings are read from a .env file next to this file (copy .env.example).
+# Without a key the app still runs and gives extractive (quoted) answers.
+#
+# Fully local LLM instead of an API key:
+#   docker compose --profile ollama up --build
+#   and in .env:  LLM_BASE_URL=http://ollama:11434/v1   LLM_MODEL=llama3.1:8b
+
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      DATA_DIR: /data
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.1}
+      PRICE_IN_PER_1M: ${PRICE_IN_PER_1M:-0}
+      PRICE_OUT_PER_1M: ${PRICE_OUT_PER_1M:-0}
+      EMBEDDER: ${EMBEDDER:-fastembed}
+      EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-small-en-v1.5}
+      EMBED_BASE_URL: ${EMBED_BASE_URL:-}
+      EMBED_API_KEY: ${EMBED_API_KEY:-}
+      OCR_LANG: ${OCR_LANG:-eng}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      DEV_MODE: ${DEV_MODE:-1}
+      SEED_ON_START: ${SEED_ON_START:-1}
+    volumes:
+      - ragdata:/data
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && ollama pull ${OLLAMA_MODEL:-llama3.1:8b}"]
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  ragdata:
+  ollama:

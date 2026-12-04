@@ -1,0 +1,1255 @@
+{
+  "summary": {
+    "questions": 35,
+    "answerable": 32,
+    "retrieval_hit_at_5": 1.0,
+    "answer_cites_expected_page": 1.0,
+    "no_answer_correct": "2/2",
+    "restricted_never_cited": "1/1",
+    "llm": "none (extractive answers)",
+    "embedder": "hashing-1024",
+    "avg_latency_ms": 3,
+    "run_seconds": 0.3
+  },
+  "rows": [
+    {
+      "id": 1,
+      "category": "contract",
+      "question": "Within how many days must the Employer hand over 80 per cent of the site?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          2
+        ],
+        [
+          "SCH-MILESTONES",
+          1
+        ],
+        [
+          "GCC",
+          10
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          2
+        ]
+      ],
+      "latency_ms": 4,
+      "expected": [
+        "GCC",
+        2
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 2,
+      "category": "contract",
+      "question": "How soon must an oral instruction from the Engineer be confirmed in writing?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          3
+        ],
+        [
+          "GCC",
+          3
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          3
+        ]
+      ],
+      "latency_ms": 2,
+      "expected": [
+        "GCC",
+        3
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 3,
+      "category": "contract",
+      "question": "When must the Contractor submit the Quality Assurance Plan?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          4
+        ],
+        [
+          "QM",
+          1
+        ],
+        [
+          "QM",
+          1
+        ],
+        [
+          "EMP",
+          2
+        ],
+        [
+          "QM",
+          2
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          4
+        ],
+        [
+          "QM",
+          1
+        ]
+      ],
+      "latency_ms": 4,
+      "expected": [
+        "GCC",
+        4
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 4,
+      "category": "contract",
+      "question": "How long is the Defects Liability Period?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          7
+        ],
+        [
+          "GCC",
+          7
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          7
+        ]
+      ],
+      "latency_ms": 2,
+      "expected": [
+        "GCC",
+        7
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 5,
+      "category": "clause (variant A)",
+      "question": "What does clause 13.3 say?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          8
+        ],
+        [
+          "MOM-01",
+          1
+        ],
+        [
+          "CIR-03",
+          1
+        ],
+        [
+          "CIR-05",
+          1
+        ],
+        [
+          "CIR-06",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          8
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "GCC",
+        8
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 6,
+      "category": "contract",
+      "question": "What advance payment is the Contractor entitled to and against what guarantee?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          9
+        ],
+        [
+          "GCC",
+          9
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          9
+        ]
+      ],
+      "latency_ms": 2,
+      "expected": [
+        "GCC",
+        9
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 7,
+      "category": "contract",
+      "question": "After how many days of non-payment can the Contractor suspend work?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          10
+        ],
+        [
+          "GCC",
+          6
+        ],
+        [
+          "GCC",
+          9
+        ],
+        [
+          "GCC",
+          9
+        ],
+        [
+          "CIR-02",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          10
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "GCC",
+        10
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 8,
+      "category": "contract",
+      "question": "For how much must the Works be insured?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          8
+        ],
+        [
+          "SPEC",
+          1
+        ],
+        [
+          "GCC",
+          11
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          11
+        ]
+      ],
+      "latency_ms": 2,
+      "expected": [
+        "GCC",
+        11
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 9,
+      "category": "clause (variant A)",
+      "question": "Quote clause 20.1 on the Contractor's claims",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          12
+        ],
+        [
+          "GCC",
+          9
+        ],
+        [
+          "GCC",
+          6
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          12
+        ]
+      ],
+      "latency_ms": 2,
+      "expected": [
+        "GCC",
+        12
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 10,
+      "category": "specification",
+      "question": "What is the maximum plasticity index allowed for embankment soil?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          2
+        ],
+        [
+          "SPEC",
+          2
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          2
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "SPEC",
+        2
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 11,
+      "category": "specification",
+      "question": "What soaked CBR is required for the subgrade?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          3
+        ],
+        [
+          "SPEC",
+          4
+        ],
+        [
+          "QM",
+          3
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          3
+        ],
+        [
+          "QM",
+          3
+        ]
+      ],
+      "latency_ms": 5,
+      "expected": [
+        "SPEC",
+        3
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 12,
+      "category": "specification",
+      "question": "What is the compacted thickness of GSB?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          4
+        ],
+        [
+          "SPEC",
+          4
+        ],
+        [
+          "SPEC",
+          4
+        ],
+        [
+          "SPEC",
+          4
+        ],
+        [
+          "SPEC",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          4
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "SPEC",
+        4
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 13,
+      "category": "specification",
+      "question": "What is the maximum aggregate impact value for WMM aggregate?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "CIR-01",
+          1
+        ],
+        [
+          "SCAN-AGG",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          6
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "SPEC",
+        6
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 14,
+      "category": "specification",
+      "question": "How long must a primed surface cure before bituminous laying?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          7
+        ],
+        [
+          "SPEC",
+          8
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          7
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "SPEC",
+        7
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 15,
+      "category": "specification",
+      "question": "What are the allowed air voids in compacted DBM?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "CIR-03",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          8
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "SPEC",
+        8
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 16,
+      "category": "specification",
+      "question": "What is the maximum gap under a 3 m straight edge on BC?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          9
+        ],
+        [
+          "SPEC",
+          9
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          9
+        ]
+      ],
+      "latency_ms": 4,
+      "expected": [
+        "SPEC",
+        9
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 17,
+      "category": "amended rule",
+      "question": "What is the compaction requirement for WMM?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "CIR-01",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "CIR-01",
+          1
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "CIR-01",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 18,
+      "category": "amended rule",
+      "question": "Within how many days must the Employer pay an Interim Payment Certificate?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          9
+        ],
+        [
+          "GCC",
+          9
+        ],
+        [
+          "CIR-02",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          9
+        ],
+        [
+          "CIR-02",
+          1
+        ]
+      ],
+      "latency_ms": 4,
+      "expected": [
+        "CIR-02",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 19,
+      "category": "amended rule",
+      "question": "What is the minimum laying temperature of DBM?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "CIR-03",
+          1
+        ],
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "SPEC",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "CIR-03",
+          1
+        ]
+      ],
+      "latency_ms": 5,
+      "expected": [
+        "CIR-03",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 20,
+      "category": "amended rule",
+      "question": "What is the maximum limit on delay damages?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "GCC",
+          6
+        ],
+        [
+          "CIR-04",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "GCC",
+          6
+        ],
+        [
+          "CIR-04",
+          1
+        ]
+      ],
+      "latency_ms": 4,
+      "expected": [
+        "CIR-04",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 21,
+      "category": "amended rule",
+      "question": "What is the maximum compacted thickness of each embankment layer?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          2
+        ],
+        [
+          "SPEC",
+          2
+        ],
+        [
+          "CIR-05",
+          1
+        ],
+        [
+          "SPEC",
+          4
+        ],
+        [
+          "SPEC",
+          6
+        ]
+      ],
+      "cited": [
+        [
+          "SPEC",
+          2
+        ],
+        [
+          "CIR-05",
+          1
+        ]
+      ],
+      "latency_ms": 4,
+      "expected": [
+        "CIR-05",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 22,
+      "category": "table (variant B)",
+      "question": "How often should field density be tested on WMM?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "QM",
+          3
+        ],
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "CIR-01",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "QM",
+          3
+        ],
+        [
+          "SPEC",
+          6
+        ],
+        [
+          "CIR-01",
+          1
+        ]
+      ],
+      "latency_ms": 5,
+      "expected": [
+        "QM",
+        3
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 23,
+      "category": "table (variant B)",
+      "question": "What is the Marshall stability test frequency for DBM?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "SPEC",
+          8
+        ],
+        [
+          "QM",
+          3
+        ],
+        [
+          "QM",
+          4
+        ]
+      ],
+      "cited": [
+        [
+          "QM",
+          3
+        ]
+      ],
+      "latency_ms": 4,
+      "expected": [
+        "QM",
+        3
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 24,
+      "category": "table (variant B)",
+      "question": "What is the thickness tolerance for BC?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SPEC",
+          9
+        ],
+        [
+          "SPEC",
+          9
+        ],
+        [
+          "QM",
+          4
+        ],
+        [
+          "SPEC",
+          9
+        ],
+        [
+          "SPEC",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "QM",
+          4
+        ],
+        [
+          "SPEC",
+          9
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "QM",
+        4
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 25,
+      "category": "quality manual",
+      "question": "Within how many working days must an NCR be closed?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "QM",
+          5
+        ],
+        [
+          "GCC",
+          2
+        ]
+      ],
+      "cited": [
+        [
+          "QM",
+          5
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "QM",
+        5
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 26,
+      "category": "scanned page (OCR)",
+      "question": "Which quarry is approved for PKG-3 aggregate and what is its Los Angeles abrasion value?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SCAN-AGG",
+          1
+        ],
+        [
+          "SPEC",
+          6
+        ]
+      ],
+      "cited": [
+        [
+          "SCAN-AGG",
+          1
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "SCAN-AGG",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 27,
+      "category": "scanned page (OCR)",
+      "question": "What are the normal working hours during the monsoon?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "SCAN-MONSOON",
+          1
+        ],
+        [
+          "SPEC",
+          11
+        ]
+      ],
+      "cited": [
+        [
+          "SCAN-MONSOON",
+          1
+        ]
+      ],
+      "latency_ms": 5,
+      "expected": [
+        "SCAN-MONSOON",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 28,
+      "category": "package minutes",
+      "question": "Is fly ash permitted in the embankment between Km 22+000 and Km 25+500?",
+      "user": "eng.pkg2",
+      "type": "answer",
+      "top5": [
+        [
+          "MOM-07",
+          1
+        ],
+        [
+          "SPEC",
+          2
+        ]
+      ],
+      "cited": [
+        [
+          "MOM-07",
+          1
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "MOM-07",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 29,
+      "category": "package minutes",
+      "question": "By when will the 11 kV line at Km 6+400 be shifted?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "MOM-02",
+          1
+        ],
+        [
+          "MOM-06",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "MOM-02",
+          1
+        ],
+        [
+          "MOM-06",
+          1
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "MOM-02",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 30,
+      "category": "package minutes",
+      "question": "Where will the temporary diversion be built before the monsoon in PKG-3?",
+      "user": "eng.pkg13",
+      "type": "answer",
+      "top5": [
+        [
+          "MOM-08",
+          1
+        ],
+        [
+          "MOM-04",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "MOM-08",
+          1
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "MOM-08",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 31,
+      "category": "conflict (variant D)",
+      "question": "How many traffic marshals are needed at night work sites?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "MOM-01",
+          1
+        ],
+        [
+          "MOM-05",
+          1
+        ],
+        [
+          "SPEC",
+          10
+        ]
+      ],
+      "cited": [
+        [
+          "MOM-01",
+          1
+        ],
+        [
+          "MOM-05",
+          1
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "MOM-05",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 32,
+      "category": "plans",
+      "question": "How many saplings must be planted for every tree felled?",
+      "user": "eng.pkg1",
+      "type": "answer",
+      "top5": [
+        [
+          "EMP",
+          1
+        ],
+        [
+          "TMP",
+          1
+        ]
+      ],
+      "cited": [
+        [
+          "EMP",
+          1
+        ]
+      ],
+      "latency_ms": 3,
+      "expected": [
+        "EMP",
+        1
+      ],
+      "hit_at_k": true,
+      "cited_expected": true
+    },
+    {
+      "id": 33,
+      "category": "access control (restricted)",
+      "question": "Is fly ash permitted in the embankment between Km 22+000 and Km 25+500 from Tandwa?",
+      "user": "eng.pkg1",
+      "type": "not_found",
+      "top5": [
+        [
+          "SPEC",
+          2
+        ],
+        [
+          "SPEC",
+          2
+        ]
+      ],
+      "cited": [],
+      "latency_ms": 2,
+      "expected": null,
+      "restricted_ok": true
+    },
+    {
+      "id": 34,
+      "category": "no answer",
+      "question": "What is the warranty period for street lights?",
+      "user": "eng.pkg1",
+      "type": "not_found",
+      "top5": [
+        [
+          "GCC",
+          7
+        ],
+        [
+          "GCC",
+          7
+        ]
+      ],
+      "cited": [],
+      "latency_ms": 2,
+      "expected": null,
+      "not_found_ok": true
+    },
+    {
+      "id": 35,
+      "category": "no answer",
+      "question": "Who is the chief minister of the state?",
+      "user": "eng.pkg1",
+      "type": "not_found",
+      "top5": [
+        [
+          "GCC",
+          1
+        ],
+        [
+          "CIR-04",
+          1
+        ],
+        [
+          "CIR-06",
+          1
+        ],
+        [
+          "CIR-05",
+          1
+        ],
+        [
+          "CIR-02",
+          1
+        ]
+      ],
+      "cited": [],
+      "latency_ms": 3,
+      "expected": null,
+      "not_found_ok": true
+    }
+  ]
+}
