@@ -1,5 +1,7 @@
 # RDHIP Document Assistant: cited answers from project documents (RAG)
 
+By Priyanshu Tiwari. Full Stack Developer case study, Assignment 3.
+
 This is Assignment 3 of the Full Stack Developer case study. It is a chatbot that answers engineers' questions
 **only** from a road project's documents. Every statement cites the document and page. When a circular has
 amended a clause, the bot answers with the amended rule. Documents that a user is not allowed to see are
