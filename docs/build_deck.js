@@ -77,8 +77,8 @@ async function icon(Comp, color, size = 256) {
     title: "HERO",
     background: { data: BG_TITLE },
     objects: [
-      { placeholder: { options: { name: "title", type: "title", x: 0.75, y: 1.45, w: 5.6, h: 2.25, fontSize: 42, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
-      { placeholder: { options: { name: "body", type: "body", x: 0.75, y: 3.9, w: 5.4, h: 1.3, fontSize: 15, color: "CFE3D8", valign: "top", align: "left", margin: 0 }, text: "" } },
+      { placeholder: { options: { name: "title", type: "title", x: 0.75, y: 1.45, w: 6.0, h: 2.1, fontSize: 40, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
+      { placeholder: { options: { name: "body", type: "body", x: 0.75, y: 3.75, w: 5.5, h: 1.35, fontSize: 15, color: "CFE3D8", valign: "top", align: "left", margin: 0 }, text: "" } },
     ],
   });
   pres.defineSlideMaster({
@@ -149,13 +149,16 @@ async function icon(Comp, color, size = 256) {
   // ================================================================ 1 HERO
   pres.addSection({ title: "Introduction" });
   let s = pres.addSlide({ masterName: "HERO", sectionTitle: "Introduction" });
-  txt(s, "ASSIGNMENT 3  ·  RAG DOCUMENT ASSISTANT", { x: 0.75, y: 1.0, w: 5.8, h: 0.35, fontSize: 12, bold: true, color: AMBER, charSpacing: 3 });
-  s.addText("Cited answers from the project's documents", { placeholder: "title" });
-  s.addText("Every statement cited to a document and page. The latest amended rule applied. Restricted documents never shown.", { placeholder: "body" });
-  [["4 / 4", "variants"], ["62", "tests"], ["32 / 32", "eval hits"]].forEach(([v, k], i) => {
+  txt(s, "FULL STACK CASE STUDY  ·  ASSIGNMENT 3", { x: 0.75, y: 1.82, w: 5.8, h: 0.35, fontSize: 12, bold: true, color: AMBER, charSpacing: 3 });
+  s.addText([
+    { text: "Ask the documents.", options: { breakLine: true } },
+    { text: "Get the rule in force.", options: { color: AMBER } },
+  ], { placeholder: "title" });
+  s.addText("A RAG assistant for road-project engineers. Every answer cites the exact document and page, applies the latest circular, and never reveals a document you aren't cleared to see.", { placeholder: "body" });
+  [["4 / 4", "variants built"], ["62", "automated tests"], ["32 / 32", "right page in top 5"]].forEach(([v, k], i) => {
     const x = 0.75 + i * 1.85;
     txt(s, v, { x, y: 5.35, w: 1.75, h: 0.6, fontSize: 28, bold: true, color: "FFFFFF", fontFace: "Cambria" });
-    txt(s, k.toUpperCase(), { x, y: 5.95, w: 1.75, h: 0.3, fontSize: 10.5, bold: true, color: "8CC2A8", charSpacing: 2 });
+    txt(s, k.toUpperCase(), { x, y: 5.95, w: 1.8, h: 0.5, fontSize: 9.5, bold: true, color: "8CC2A8", charSpacing: 1.5 });
   });
   s.addShape(pres.shapes.LINE, { x: 0.75, y: 5.2, w: 5.3, h: 0, line: { color: "8CC2A8", width: 0.75, transparency: 55 }, objectName: "divider" });
   txt(s, [{ text: "LIVE   ", options: { bold: true, color: AMBER, charSpacing: 2 } }, { text: LIVE, options: { color: "E9EDE8" } }],
@@ -172,7 +175,7 @@ async function icon(Comp, color, size = 256) {
   tag(hx - 0.5, hy + 1.05, 2.15, "FFFFFF", HEX.accent1, "Latest rule", "applied");
   tag(hx - 0.5, hy + hh - 0.45, 2.45, "FFFFFF", HEX.accent4, "SPEC · p. 6", "clause 4.12.3");
   tag(hx + 2.4, hy + hh - 0.2, 2.6, "FFF4D6", AMBER, "CIR-01 · p. 1", "98 % → 100 %");
-  s.addNotes("Introduce the assignment: a chatbot over a road project's contract, specification, quality manual, circulars and minutes. The screenshot is the real app applying an amended rule. Headline numbers: all four variants, 62 tests, 32 of 32 evaluation pages retrieved. It is live on Render.");
+  s.addNotes("Engineers search thousands of PDF pages and often apply a clause that a later circular has changed. This assistant answers only from the documents, cites document and page, and applies the rule in force. The screenshot is the real app applying an amended rule. Headline numbers: all four variants, 62 tests, 32 of 32 evaluation pages retrieved. It is live on Render.");
 
   // ============================================================ 2 PROBLEM
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Introduction" });
