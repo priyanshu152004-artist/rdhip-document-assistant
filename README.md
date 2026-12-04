@@ -5,8 +5,21 @@ This is Assignment 3 of the Full Stack Developer case study. It is a chatbot tha
 amended a clause, the bot answers with the amended rule. Documents that a user is not allowed to see are
 never shown to that user.
 
-**Live demo:** https://rdhip-document-assistant.onrender.com (Render free plan: the first visit after 15 idle
-minutes takes about a minute to wake up). Demo users are listed on the login page.
+## For reviewers
+
+**Live demo:** https://rdhip-document-assistant.onrender.com. On Render's free plan, the first visit after 15
+idle minutes takes about a minute to wake up. Click a demo user on the login page, or type:
+
+| Username | Password | Sees |
+|---|---|---|
+| `eng.pkg1` | `pkg1pass` | Engineer on PKG-1, plus project-wide documents |
+| `eng.pkg2` | `pkg2pass` | Engineer on PKG-2, plus project-wide documents |
+| `admin` | `admin123` | Uploads, users, feedback, time and cost per answer |
+| `ho` | `hopass` | Head office: every document |
+
+To replace a document, use `seed/corrections/minutes_mom-03_corrected.pdf` (code `MOM-03`, package `PKG-2`,
+tick "corrected version"). Uploads reset when the free instance restarts. **To run it yourself with your own
+key**, see sections 1 and 2.
 
 It implements **all four variants (A, B, C and D)**, because the variant had not been assigned when this was built.
 See [Variants](#variants-a-b-c-d-all-implemented).
