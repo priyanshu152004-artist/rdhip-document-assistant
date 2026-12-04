@@ -46,4 +46,10 @@ DEV_MODE = env("DEV_MODE", "1") == "1"
 
 
 def llm_enabled() -> bool:
-    return bool(LLM_BASE_URL and LLM_MODEL)
+    """An LLM is used only when it is fully configured. A hosted endpoint
+    without a key (e.g. render.yaml before a key is pasted) would fail on
+    every question, so it counts as "no LLM": answers are extractive."""
+    if not (LLM_BASE_URL and LLM_MODEL):
+        return False
+    local = any(h in LLM_BASE_URL for h in ("localhost", "127.0.0.1", "ollama", "host.docker.internal"))
+    return bool(LLM_API_KEY) or local

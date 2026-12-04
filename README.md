@@ -198,7 +198,7 @@ for retrieval and answered in Hindi when an LLM is set. An admin screen shows ti
 docker compose run --rm app pytest -q        # or simply: pytest -q
 ```
 
-There are 56 tests, and they run in about 10 seconds against the real sample PDFs (OCR included):
+There are 58 tests, and they run in about 10 seconds against the real sample PDFs (OCR included):
 
 * `test_chunking.py`: clause boundaries; title lines become headings; a table stays one chunk with all 12 rows; a
   table spanning pages is merged; running headers and page numbers are removed; the OCR page has text and boxes.
