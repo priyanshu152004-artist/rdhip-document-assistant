@@ -64,28 +64,31 @@ pip install -r requirements.txt
 uvicorn app.main:app --port 8000
 ```
 
-## Deploy online (free, about 5 minutes)
+## Deployment: live on Render
 
+The app is deployed at **https://rdhip-document-assistant.onrender.com** on Render's free plan, from this
+repository's `render.yaml` and `Dockerfile`.
+
+| | |
+|---|---|
+| Host | Render web service, free plan (512 MB RAM, 0.1 CPU), Docker runtime |
+| Model | Groq `openai/gpt-oss-120b`, reasoning effort low |
+| Embeddings | hashing embedder, to stay well inside 512 MB (peaks around 70 MB) |
+| Documents | the 26 sample PDFs are indexed (OCR included) when the image is built, so every start is ready at once |
+| API key | stored in Render's Environment settings (`LLM_API_KEY`), never in the repository |
+| Keep-alive | `.github/workflows/keepalive.yml` pings `/api/health` every 10 minutes so the free instance doesn't sleep |
+
+How the free plan behaves:
+* **Sleep.** It sleeps after 15 minutes without visitors; the keep-alive job prevents that. GitHub can delay
+  scheduled runs, so open the link a few minutes before a demo. Disable the workflow after the review.
+* **Reset.** The disk is wiped on every restart: uploads, chats and feedback reset, and the original 26
+  documents come back. For persistent data, use a paid plan with a disk at `/data` and set `DATA_DIR=/data`.
+* **Updates.** Render may not redeploy on every push. Use **Manual Deploy → Deploy latest commit** if needed.
+
+**Deploy your own copy** (optional, for reviewers):
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/priyanshu152004-artist/rdhip-document-assistant)
-
-1. Click the button and sign in to Render with GitHub. Allow Render to read this repository.
-2. Render reads `render.yaml`. When it asks for `LLM_API_KEY`, paste a Groq key, or leave it empty for
-   extractive answers. Click **Deploy Blueprint**.
-3. The first build takes about 5–10 minutes: it installs OCR and indexes the sample PDFs inside the image. The
-   app is then live at `https://rdhip-document-assistant.onrender.com`. If that name was taken, Render shows the
-   actual address on the service page.
-
-Notes on Render's free plan:
-* It sleeps after 15 minutes without visitors, and the first request then takes about a minute. The workflow
-  `.github/workflows/keepalive.yml` pings `/api/health` every 10 minutes to keep it awake; GitHub may delay
-  scheduled runs, so open the link a few minutes before a demo anyway. Disable that workflow after the review.
-* Its disk is wiped on every restart. The sample documents are indexed when the image is built, so the app always
-  starts ready, but uploads, chats and feedback reset after a restart. For a persistent deployment, choose a paid
-  plan, attach a disk at `/data` and set `DATA_DIR=/data`.
-* It uses the hashing embedder to stay inside 512 MB of RAM (it peaks around 70 MB). On a plan with 1 GB or more,
-  set `EMBEDDER=fastembed`.
-* The LLM key is set in the Render dashboard (service → Environment → `LLM_API_KEY`), never in the repository.
-  Render may not redeploy on every push; use **Manual Deploy → Deploy latest commit** if needed.
+Sign in to Render, paste a Groq key when asked for `LLM_API_KEY` (or leave it empty for extractive answers),
+and click **Deploy Blueprint**. The first build takes 5–10 minutes.
 
 Any other Docker host works the same way. The container listens on `$PORT` (default 8000) and needs no other setup.
 
@@ -302,7 +305,7 @@ generalisation. Re-run the script with the panel's key and the Rodic document se
 | `docs/DEMO_SCRIPT.md` | Setup and minute-by-minute script for the 3–5 minute screen recording |
 | `docs/screenshots/` | Every key screen, including all four variants, OCR, access control and admin |
 | `docs/architecture.png` | Architecture diagram (source: `docs/architecture.mmd`) |
-| `render.yaml` | One-click Render deploy (see "Deploy online") |
+| `render.yaml` | Render deployment (see "Deployment: live on Render") |
 | `eval/results.md` | Latest evaluation run |
 
 ## 11. Project layout
