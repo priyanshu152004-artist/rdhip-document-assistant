@@ -13,6 +13,9 @@ DB_PATH = env("DB_PATH", os.path.join(DATA_DIR, "rag.db"))
 UPLOAD_DIR = os.path.join(DATA_DIR, "uploads")
 SEED_DIR = env("SEED_DIR", os.path.join(BASE_DIR, "seed"))
 SEED_ON_START = env("SEED_ON_START", "1") == "1"
+# A database built at image build time (scripts/build_index.py). Copied into
+# DATA_DIR on first start so hosts with throw-away disks start ready.
+PREBUILT_DB = env("PREBUILT_DB", os.path.join(BASE_DIR, "prebuilt", "rag.db"))
 
 JWT_SECRET = env("JWT_SECRET", "change-me-in-production")
 JWT_HOURS = int(env("JWT_HOURS", "12"))

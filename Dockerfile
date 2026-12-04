@@ -18,8 +18,14 @@ RUN python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='${
 COPY . .
 RUN test -f seed/manifest.json || python seed/generate_corpus.py
 
-ENV DATA_DIR=/data PYTHONUNBUFFERED=1
+# Index the sample documents now (OCR included), so the container starts ready
+# even on hosts whose disk is wiped on every restart.
+ARG EMBEDDER=fastembed
+RUN EMBEDDER=${EMBEDDER} python scripts/build_index.py /app/prebuilt
+
+ENV DATA_DIR=/data PYTHONUNBUFFERED=1 PREBUILT_DB=/app/prebuilt/rag.db
 VOLUME ["/data"]
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=5s --start-period=30s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT', '8000'))"
+# PORT is set by hosts such as Render; 8000 locally
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

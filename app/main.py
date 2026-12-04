@@ -395,6 +395,11 @@ async def index_page(request: Request):
 
 @contextlib.asynccontextmanager
 async def lifespan(app):
+    if not os.path.exists(db.db_path()) and os.path.exists(config.PREBUILT_DB):
+        import shutil
+        os.makedirs(os.path.dirname(os.path.abspath(db.db_path())), exist_ok=True)
+        shutil.copyfile(config.PREBUILT_DB, db.db_path())
+        log.info("started from the prebuilt index %s", config.PREBUILT_DB)
     db.init_db()
     if config.SEED_ON_START:
         n = indexer.seed()

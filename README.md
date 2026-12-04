@@ -39,6 +39,27 @@ pip install -r requirements.txt
 uvicorn app.main:app --port 8000
 ```
 
+## Deploy online (free, about 5 minutes)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/priyanshu152004-artist/rdhip-document-assistant)
+
+1. Click the button and sign in to Render with GitHub. Allow Render to read this repository.
+2. Render reads `render.yaml`. When it asks for `LLM_API_KEY`, paste a free Groq key, or leave it empty for
+   extractive answers. Click **Deploy Blueprint**.
+3. The first build takes about 5–10 minutes: it installs OCR and indexes the sample PDFs inside the image. The
+   app is then live at `https://rdhip-document-assistant.onrender.com`. If that name was taken, Render shows the
+   actual address on the service page.
+
+Notes on Render's free plan:
+* It sleeps after 15 minutes without visitors, and the first request then takes about a minute. Open the link a
+  few minutes before a demo.
+* Its disk is wiped on every restart. The sample documents are indexed when the image is built, so the app always
+  starts ready, but uploads, chats and feedback reset after a restart. For a persistent deployment, choose a paid
+  plan, attach a disk at `/data` and set `DATA_DIR=/data`.
+* It uses the hashing embedder to stay inside 512 MB of RAM. On a plan with 1 GB or more, set `EMBEDDER=fastembed`.
+
+Any other Docker host works the same way. The container listens on `$PORT` (default 8000) and needs no other setup.
+
 ## 2. LLM: which model, and how to plug in a key
 
 The app calls **any OpenAI-compatible chat endpoint**, so the panel can use its own key with no code change. Set
@@ -240,6 +261,7 @@ generalisation. Re-run the script with the panel's key and the Rodic document se
 | `docs/DEMO_SCRIPT.md` | Minute-by-minute script for the 3–5 minute screen recording |
 | `docs/screenshots/` | Every key screen, including all four variants, OCR, access control and admin |
 | `docs/architecture.png` | Architecture diagram (source: `docs/architecture.mmd`) |
+| `render.yaml` | One-click Render deploy (see "Deploy online") |
 | `eval/results.md` | Latest evaluation run |
 
 ## 11. Project layout
@@ -258,7 +280,7 @@ app/
 seed/              sample PDFs, manifest, corrected version, generator
 eval/              questions.json, run_eval.py, results.md
 tests/             pytest suite
-scripts/           panel_scenario.py (end-to-end check), search_cli.py (retrieval debugging)
+scripts/           panel_scenario.py (end-to-end check), build_index.py (index baked into the image), search_cli.py
 docs/              deck, demo script, screenshots, architecture diagram
 ```
 

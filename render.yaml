@@ -1,0 +1,34 @@
+# One-click deploy on Render: https://render.com/deploy?repo=https://github.com/priyanshu152004-artist/rdhip-document-assistant
+# Free plan: 512 MB RAM, 0.1 CPU, sleeps after 15 min idle, disk wiped on restart.
+# The sample documents are indexed inside the image, so every start is ready at once.
+services:
+  - type: web
+    name: rdhip-document-assistant
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Hashing embeddings keep memory well under the free plan's 512 MB.
+      # On a paid plan (1 GB+) change this to fastembed for better semantic search.
+      - key: EMBEDDER
+        value: hashing
+      - key: DATA_DIR
+        value: /tmp/rag-data
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEV_MODE
+        value: "1"
+      # LLM: Groq free tier. Paste your key in the Render dashboard when asked;
+      # leave it empty to run with extractive (quoted) answers.
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: llama-3.3-70b-versatile
+      - key: LLM_API_KEY
+        sync: false
+      - key: PRICE_IN_PER_1M
+        value: "0.59"
+      - key: PRICE_OUT_PER_1M
+        value: "0.79"
