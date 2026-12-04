@@ -9,7 +9,7 @@
     "llm": "none (extractive answers)",
     "embedder": "hashing-1024",
     "avg_latency_ms": 3,
-    "run_seconds": 0.3
+    "run_seconds": 0.2
   },
   "rows": [
     {
@@ -656,7 +656,7 @@
           1
         ]
       ],
-      "latency_ms": 4,
+      "latency_ms": 3,
       "expected": [
         "CIR-02",
         1
@@ -702,7 +702,7 @@
           1
         ]
       ],
-      "latency_ms": 5,
+      "latency_ms": 4,
       "expected": [
         "CIR-03",
         1
@@ -736,7 +736,7 @@
           1
         ]
       ],
-      "latency_ms": 4,
+      "latency_ms": 3,
       "expected": [
         "CIR-04",
         1
@@ -782,7 +782,7 @@
           1
         ]
       ],
-      "latency_ms": 4,
+      "latency_ms": 3,
       "expected": [
         "CIR-05",
         1
@@ -832,7 +832,7 @@
           1
         ]
       ],
-      "latency_ms": 5,
+      "latency_ms": 4,
       "expected": [
         "QM",
         3
@@ -916,7 +916,7 @@
           9
         ]
       ],
-      "latency_ms": 3,
+      "latency_ms": 4,
       "expected": [
         "QM",
         4
@@ -1006,7 +1006,7 @@
           1
         ]
       ],
-      "latency_ms": 5,
+      "latency_ms": 4,
       "expected": [
         "SCAN-MONSOON",
         1
@@ -1036,7 +1036,7 @@
           1
         ]
       ],
-      "latency_ms": 3,
+      "latency_ms": 2,
       "expected": [
         "MOM-07",
         1
@@ -1070,7 +1070,7 @@
           1
         ]
       ],
-      "latency_ms": 3,
+      "latency_ms": 2,
       "expected": [
         "MOM-02",
         1
@@ -1100,7 +1100,7 @@
           1
         ]
       ],
-      "latency_ms": 3,
+      "latency_ms": 2,
       "expected": [
         "MOM-08",
         1

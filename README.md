@@ -2,15 +2,15 @@
 
 By Priyanshu Tiwari. Full Stack Developer case study, Assignment 3.
 
-This is Assignment 3 of the Full Stack Developer case study. It is a chatbot that answers engineers' questions
-**only** from a road project's documents. Every statement cites the document and page. When a circular has
+A chatbot that answers engineers' questions **only** from a road project's documents. Every statement cites the document and page. When a circular has
 amended a clause, the bot answers with the amended rule. Documents that a user is not allowed to see are
 never shown to that user.
 
 ## For reviewers
 
-**Live demo:** https://rdhip-document-assistant.onrender.com. On Render's free plan, the first visit after 15
-idle minutes takes about a minute to wake up. Click a demo user on the login page, or type:
+**Live demo:** https://rdhip-document-assistant.onrender.com, running Groq `openai/gpt-oss-120b`. A scheduled
+GitHub Actions job pings it every 10 minutes to keep Render's free instance awake. If it was asleep, the first
+visit takes about a minute. Click a demo user on the login page, or type:
 
 | Username | Password | Sees |
 |---|---|---|
@@ -22,6 +22,13 @@ idle minutes takes about a minute to wake up. Click a demo user on the login pag
 To replace a document, use `seed/corrections/minutes_mom-03_corrected.pdf` (code `MOM-03`, package `PKG-2`,
 tick "corrected version"). Uploads reset when the free instance restarts. **To run it yourself with your own
 key**, see sections 1 and 2.
+
+| Deliverable | Where |
+|---|---|
+| Repository and README | this page |
+| Presentation (12 slides) | [`docs/RDHIP_Document_Assistant.pptx`](docs/RDHIP_Document_Assistant.pptx) |
+| Screen recording (3–5 min) | *add the video link here* |
+| Live demo | https://rdhip-document-assistant.onrender.com |
 
 It implements **all four variants (A, B, C and D)**, because the variant had not been assigned when this was built.
 See [Variants](#variants-a-b-c-d-all-implemented).
@@ -69,12 +76,16 @@ uvicorn app.main:app --port 8000
    actual address on the service page.
 
 Notes on Render's free plan:
-* It sleeps after 15 minutes without visitors, and the first request then takes about a minute. Open the link a
-  few minutes before a demo.
+* It sleeps after 15 minutes without visitors, and the first request then takes about a minute. The workflow
+  `.github/workflows/keepalive.yml` pings `/api/health` every 10 minutes to keep it awake; GitHub may delay
+  scheduled runs, so open the link a few minutes before a demo anyway. Disable that workflow after the review.
 * Its disk is wiped on every restart. The sample documents are indexed when the image is built, so the app always
   starts ready, but uploads, chats and feedback reset after a restart. For a persistent deployment, choose a paid
   plan, attach a disk at `/data` and set `DATA_DIR=/data`.
-* It uses the hashing embedder to stay inside 512 MB of RAM. On a plan with 1 GB or more, set `EMBEDDER=fastembed`.
+* It uses the hashing embedder to stay inside 512 MB of RAM (it peaks around 70 MB). On a plan with 1 GB or more,
+  set `EMBEDDER=fastembed`.
+* The LLM key is set in the Render dashboard (service → Environment → `LLM_API_KEY`), never in the repository.
+  Render may not redeploy on every push; use **Manual Deploy → Deploy latest commit** if needed.
 
 Any other Docker host works the same way. The container listens on `$PORT` (default 8000) and needs no other setup.
 
@@ -92,12 +103,18 @@ three variables in `.env`:
 
 Put the key in `LLM_API_KEY` and restart with `docker compose up`.
 
+* **Reasoning models** such as `openai/gpt-oss-120b`: set `LLM_REASONING_EFFORT=low` for fast answers.
+  `LLM_MAX_TOKENS` (default 2000) leaves room for the model's reasoning before the answer.
+* On Groq, `llama-3.3-70b-versatile` is listed as "contact sales" and returns 404 for standard keys, which is why
+  the demo uses `openai/gpt-oss-120b`.
+
 * **Embeddings** run locally with no key: `BAAI/bge-small-en-v1.5` through `fastembed`. The model is baked into the
   Docker image. You can switch to any `/embeddings` API with `EMBEDDER=openai`.
 * **No key at all?** The app still works. It gives **extractive answers**, which quote the best matching sentences
   with the same citation, amendment, table, conflict and not-found handling. The header shows
-  "No LLM key: extractive answers". If the LLM fails mid-answer (bad key, quota, network), the app falls back to an
-  extractive answer and says so.
+  "No LLM key: extractive answers". A hosted endpoint with no key counts as no LLM, so a missing key never shows an
+  error on every answer; a local Ollama URL needs no key. If the LLM fails mid-answer (bad key, quota, network), the
+  app falls back to an extractive answer and says so.
 * `PRICE_IN_PER_1M` and `PRICE_OUT_PER_1M` set the cost shown on the admin "time and cost per answer" screen.
 
 ## 3. What the panel will test, and where to see it
@@ -146,7 +163,8 @@ flowchart LR
    picks the table row and column, detects same-rank conflicts, and scores how well the passages cover the question.
 5. **Generate.** Passages go to the model as `[S1]…[Sn]`, with notes such as `AMENDED by [S5]…`,
    `MATCHED ROW…` and `CONFLICT…`. The answer streams to the browser token by token over server-sent events.
-6. **Verify.** The server removes citations of passages that were not retrieved. It drops sentences whose
+6. **Verify.** Citation variants that some models write (`【S1】`, `[ S1 ]`, `[S1†…]`, `(S1)`, `[S1-S3]`) are
+   normalised to `[S1]` first. The server then removes citations of passages that were not retrieved. It drops sentences whose
    **numbers do not appear in the passages they cite**. It appends a note, written by the server, if the model
    skipped an amendment or a conflict. An answer with no valid citation becomes "not found". Each citation maps
    back to the stored chunk, page and highlight boxes. Nothing is parsed from the model's text.
@@ -194,7 +212,9 @@ the same WHERE clause. The front end is plain JS with PDF.js: no build step, and
    than 403, so they don't confirm that a document exists. Tests call the low-level search functions directly and
    check that the model's prompt never contains restricted text.
 7. **Chat.** Streaming over SSE; follow-ups use the conversation; thumbs up or down with a comment; the admin
-   sees all feedback with the question and answer.
+   sees all feedback with the question and answer. Greetings, thanks and "what can you do?" get a short welcome
+   with clickable example questions instead of "not found", without calling the model. A greeting in front of a
+   real question ("hi, what is…") is stripped before search.
 8. **Evaluation.** See section 8.
 9. **Tests.** See section 7.
 
@@ -227,8 +247,10 @@ There are 62 tests, and they run in about 10 seconds against the real sample PDF
   clause; the answer cites both; a server note is added if the model ignores the circular; no amendment before
   its effective date; with two circulars on one clause, the latest wins.
 * `test_replace_and_answers.py`: replacing a document removes the old text from every index; a failed
-  replacement keeps the old version; invalid or invented citations are removed; invented numbers are dropped;
-  not-found handling; follow-ups; streaming; LLM failure fallback; the scanned-page answer.
+  replacement keeps the old version; invalid or invented citations are removed; citation variants are accepted;
+  invented numbers are dropped; not-found handling; follow-ups; streaming; LLM failure fallback; the scanned-page
+  answer; greetings; Hindi questions.
+* `test_config.py`: a hosted LLM without a key is treated as no LLM; local Ollama needs no key.
 * `test_variants.py`: A, B, C and D, including "clause found even when the rankers miss it".
 * `test_api.py`: real server over HTTP: 401 and forged tokens; another package's file and passage give 404; the
   chat stream never contains restricted text; feedback reaches the admin; follow-ups work; users can't read or
@@ -238,7 +260,8 @@ There are 62 tests, and they run in about 10 seconds against the real sample PDF
 from the panel's scenario (amended clause, restricted minutes, no answer, scanned page, table, replace) and prints
 PASS or FAIL for each. Against the sample data it prints 7/7 PASS.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the tests and the evaluation and builds the Docker image on every push.
+GitHub Actions: `.github/workflows/ci.yml` runs the tests and the evaluation and builds the Docker image on every
+push. `.github/workflows/keepalive.yml` keeps the live demo awake.
 
 ## 8. Evaluation
 
@@ -276,7 +299,7 @@ generalisation. Re-run the script with the panel's key and the Rodic document se
 | File | What |
 |---|---|
 | `docs/RDHIP_Document_Assistant.pptx` | 12-slide presentation (rebuild with `node docs/build_deck.js`) |
-| `docs/DEMO_SCRIPT.md` | Minute-by-minute script for the 3–5 minute screen recording |
+| `docs/DEMO_SCRIPT.md` | Setup and minute-by-minute script for the 3–5 minute screen recording |
 | `docs/screenshots/` | Every key screen, including all four variants, OCR, access control and admin |
 | `docs/architecture.png` | Architecture diagram (source: `docs/architecture.mmd`) |
 | `render.yaml` | One-click Render deploy (see "Deploy online") |
@@ -300,6 +323,9 @@ eval/              questions.json, run_eval.py, results.md
 tests/             pytest suite
 scripts/           panel_scenario.py (end-to-end check), build_index.py (index baked into the image), search_cli.py
 docs/              deck, demo script, screenshots, architecture diagram
+.github/workflows/ ci.yml (tests, evaluation, Docker build), keepalive.yml (pings the live demo)
+render.yaml        one-click Render deploy
+Dockerfile, docker-compose.yml, Makefile, .env.example
 ```
 
 ## 12. Security notes
