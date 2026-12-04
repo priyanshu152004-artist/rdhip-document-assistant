@@ -159,3 +159,17 @@ def test_hindi_question_is_translated_for_retrieval(conn):
     assert p["standalone_query"] == "What is the compaction requirement for WMM?"
     assert any(c["clause"] == "4.12.3" for c in p["retrieved"])
     assert "same language" in llm.calls[-1][0]["content"]
+
+
+def test_citation_variants_from_other_models_are_accepted():
+    from app.answer import normalize_citations
+    assert normalize_citations("Compacted to 100 per cent 【S1】【S3】.") == "Compacted to 100 per cent [S1][S3]."
+    assert normalize_citations("See [S1†L2-L4] and [S2, S4].") == "See [S1] and [S2][S4]."
+    assert normalize_citations("Rows (S2) and [S1-S3].") == "Rows [S2] and [S1][S2][S3]."
+    assert normalize_citations("Plain [S5].") == "Plain [S5]."
+
+
+def test_answer_with_fullwidth_brackets_is_kept(conn):
+    llm = FakeLLM(reply=lambda m: "WMM is compacted with a smooth wheeled vibratory roller of 8 to 10 tonnes 【S1】.")
+    _, p = run_answer(conn, user(conn, "eng.pkg1"), "What is the compaction requirement for WMM?", llm)
+    assert p["type"] == "answer" and "[S1]" in p["answer"]

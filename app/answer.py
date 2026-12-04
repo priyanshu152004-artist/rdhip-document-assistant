@@ -16,6 +16,7 @@ Guarantees, enforced in code rather than trusted to the model:
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from dataclasses import asdict
@@ -26,6 +27,7 @@ from .llm import LLMError
 from .retrieval import DOC_TYPE_LABEL, Passage, SearchResult, search, term_weights, text_overlap, weighted_overlap
 from .textutil import DEVANAGARI_RE, LAYER_NAMES, find_layers, split_sentences
 
+log = logging.getLogger("answer")
 NOT_FOUND_TOKEN = "NOT_FOUND"
 GATE_COVERAGE = 0.35          # below this the model is not called at all
 EXTRACTIVE_COVERAGE = 0.55    # stricter bar when answering without a model
@@ -137,6 +139,26 @@ def standalone_query(llm, history: list[dict], message: str) -> tuple[str, dict]
 
 # ----------------------------------------------------------- validate output --
 CITE_RE = re.compile(r"\[(S\d+(?:\s*[,;]\s*S\d+)*)\]")
+# Variants some models emit: 【S1】, [S1†L3], [S1, S3], (S1), [S1-S3], [source S1]
+_ALT_CITE_RE = re.compile(r"[\[【(]\s*(?:source\s*|sources\s*)?(S\d+(?:\s*(?:[,;]|and|[-\u2013])\s*S?\d+)*)\s*(?:\u2020[^\]】)]*)?[\]】)]", re.I)
+
+
+def normalize_citations(text: str) -> str:
+    """Rewrite citation variants into the canonical [S1][S2] form."""
+    def rep(m):
+        inner = m.group(1)
+        out = []
+        for part in re.split(r"\s*(?:[,;]|and)\s*", inner):
+            rng = re.match(r"S?(\d+)\s*[-\u2013]\s*S?(\d+)$", part.strip(), re.I)
+            if rng:
+                a, b = int(rng.group(1)), int(rng.group(2))
+                out.extend(f"S{i}" for i in range(a, min(b, a + 10) + 1))
+            else:
+                d = re.search(r"\d+", part)
+                if d:
+                    out.append(f"S{d.group(0)}")
+        return "".join(f"[{l}]" for l in out)
+    return _ALT_CITE_RE.sub(rep, text)
 
 
 def validate_citations(text: str, result: SearchResult) -> tuple[str, list[str], list[str]]:
@@ -144,6 +166,7 @@ def validate_citations(text: str, result: SearchResult) -> tuple[str, list[str],
     (clean text, used labels, sentences without any citation)."""
     valid = {p.label for p in result.passages}
     used: list[str] = []
+    text = normalize_citations(text)
 
     def fix(m):
         labels = [l.strip() for l in re.split(r"[,;]", m.group(1))]
@@ -391,6 +414,7 @@ def answer_question(conn, user, message: str, history: list[dict], as_on: str | 
                 buf.append(delta)
                 yield {"type": "token", "text": delta}
             text = "".join(buf)
+            log.info("LLM raw answer (%d chars): %r", len(text), text[:600])
             add_usage(llm.last_usage or {"prompt_tokens": sum(len(m["content"]) for m in msgs) // 4,
                                          "completion_tokens": len(text) // 4})
             model_used = llm.name
@@ -413,6 +437,7 @@ def answer_question(conn, user, message: str, history: list[dict], as_on: str | 
         text, dropped = drop_ungrounded(text, result, query + " " + message)
         text, used, uncited = validate_citations(text, result)
         if not used:                                  # an answer with no valid citation is not an answer
+            log.info("answer rejected: no valid citation; dropped=%d", len(dropped))
             not_found = True
         else:
             text, used = enforce_rules(text, result, used)
