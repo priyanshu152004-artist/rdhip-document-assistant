@@ -63,11 +63,22 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .row-between { display: flex; justify-content: space-between; align-items: baseline; }
 
 .chat-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr) auto; }
-.sidebar { border-right: 1px solid var(--line); padding: 12px; overflow: auto; background: #fafbf9; }
-.conv-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 2px; }
+.sidebar { border-right: 1px solid var(--line); padding: 12px; overflow-y: auto; overflow-x: hidden; background: #fafbf9; }
+.conv-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .conv-list li button { width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 8px; font-size: 13.5px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.conv-list li button.active, .conv-list li button:hover { background: #eef0ec; }
+.conv-list li { display: flex; align-items: center; border-radius: 8px; min-width: 0; overflow: hidden; }
+.conv-list li:hover, .conv-list li.active { background: #eef0ec; }
+.conv-list li .conv-open { flex: 1; min-width: 0; background: transparent; }
+.conv-list li .conv-del { flex: none; width: auto; padding: 4px 7px; font-size: 13px; opacity: 0; background: transparent; }
+.conv-list li:hover .conv-del, .conv-list li.active .conv-del, .conv-list li .conv-del:focus-visible { opacity: .7; }
+.conv-list li .conv-del:hover { opacity: 1; background: var(--red-soft); }
+.conv-list li.confirming { background: var(--red-soft); padding: 4px 6px; gap: 4px; flex-wrap: wrap; }
+.conv-list li .conv-ask { flex: 1 1 100%; font-size: 12.5px; color: var(--red); font-weight: 600; padding: 2px 2px 4px; }
+.conv-list li .conv-yes, .conv-list li .conv-no { width: auto; flex: 1; padding: 4px 6px; font-size: 12.5px; text-align: center; }
+.conv-list li .conv-yes { background: var(--red); border-color: var(--red); color: #fff; }
+.conv-list li .conv-no { background: #fff; border: 1px solid var(--line); }
+.conv-empty { padding: 8px; }
 
 .chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .messages { flex: 1; overflow: auto; padding: 22px max(20px, 6%); display: flex; flex-direction: column; gap: 16px; }

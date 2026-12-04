@@ -241,6 +241,21 @@ async def conversation_messages(request: Request):
     return JSONResponse(out)
 
 
+@endpoint
+async def delete_conversation(request: Request):
+    """Delete one of the user's own chats, with its messages and their feedback."""
+    user = current_user(request)
+    cid = int(request.path_params["conv_id"])
+    with db.session() as conn:
+        _own_conversation(conn, user, cid)          # 404 if it is not this user's chat
+        n = conn.execute("SELECT COUNT(*) FROM messages WHERE conversation_id=?", (cid,)).fetchone()[0]
+        conn.execute("DELETE FROM feedback WHERE message_id IN (SELECT id FROM messages WHERE conversation_id=?)", (cid,))
+        conn.execute("DELETE FROM messages WHERE conversation_id=?", (cid,))
+        conn.execute("DELETE FROM conversations WHERE id=?", (cid,))
+        db.audit(conn, user.id, "delete_conversation", f"{cid} ({n} messages)")
+    return JSONResponse({"ok": True, "deleted": cid})
+
+
 def sse(event: dict) -> str:
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
@@ -423,6 +438,7 @@ routes = [
     Route("/api/chunks/{chunk_id:int}", chunk_detail),
     Route("/api/conversations", list_conversations),
     Route("/api/conversations/{conv_id:int}/messages", conversation_messages),
+    Route("/api/conversations/{conv_id:int}", delete_conversation, methods=["DELETE"]),
     Route("/api/chat", chat, methods=["POST"]),
     Route("/api/messages/{message_id:int}/feedback", feedback, methods=["POST"]),
     Route("/api/admin/feedback", admin_feedback),

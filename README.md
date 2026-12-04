@@ -217,7 +217,8 @@ the same WHERE clause. The front end is plain JS with PDF.js: no build step, and
 7. **Chat.** Streaming over SSE; follow-ups use the conversation; thumbs up or down with a comment; the admin
    sees all feedback with the question and answer. Greetings, thanks and "what can you do?" get a short welcome
    with clickable example questions instead of "not found", without calling the model. A greeting in front of a
-   real question ("hi, what is…") is stripped before search.
+   real question ("hi, what is…") is stripped before search. Users can delete their own chats (🗑 next to a chat,
+   then confirm); the chat's messages and feedback are deleted with it, and nobody else can delete it.
 8. **Evaluation.** See section 8.
 9. **Tests.** See section 7.
 
@@ -239,7 +240,7 @@ for retrieval and answered in Hindi when an LLM is set. An admin screen shows ti
 docker compose run --rm app pytest -q        # or simply: pytest -q
 ```
 
-There are 64 tests, and they run in about 10 seconds against the real sample PDFs (OCR included):
+There are 65 tests, and they run in about 10 seconds against the real sample PDFs (OCR included):
 
 * `test_chunking.py`: clause boundaries; title lines become headings; a table stays one chunk with all 12 rows; a
   table spanning pages is merged; running headers and page numbers are removed; the OCR page has text and boxes.
@@ -257,7 +258,7 @@ There are 64 tests, and they run in about 10 seconds against the real sample PDF
 * `test_variants.py`: A, B, C and D, including "clause found even when the rankers miss it".
 * `test_api.py`: real server over HTTP: 401 and forged tokens; another package's file and passage give 404; the
   chat stream never contains restricted text; feedback reaches the admin; follow-ups work; users can't read or
-  rate each other's chats; admin-only endpoints; upload validation; the full replace flow.
+  rate or delete each other's chats; deleting a chat removes its messages and feedback; admin-only endpoints; upload validation; the full replace flow.
 
 **Panel scenario in one command.** With the app running, `python scripts/panel_scenario.py` runs every check
 from the panel's scenario (amended clause, restricted minutes, no answer, scanned page, table, replace) and prints

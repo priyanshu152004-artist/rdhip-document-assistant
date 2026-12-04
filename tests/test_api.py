@@ -161,3 +161,22 @@ def test_upload_validation_and_replace_flow(server):
     assert d["status"] == "ready" and d["version"] == 2
     p = ask(server, pkg2, q)[-1]["payload"]
     assert "2.3 km" in p["answer"] and "1.8 km" not in json.dumps(p)
+
+
+def test_user_can_delete_own_chat_but_not_someone_elses(server):
+    h1, h2 = login(server, "eng.pkg1", "pkg1pass"), login(server, "eng.pkg2", "pkg2pass")
+    ev = ask(server, h1, "What is the defects liability period?")
+    conv, mid = ev[0]["conversation_id"], ev[-1]["payload"]["message_id"]
+    requests.post(server + f"/api/messages/{mid}/feedback", headers=h1, json={"rating": 1, "comment": "to be deleted"})
+    # another user cannot delete it (and learns nothing: 404)
+    assert requests.delete(server + f"/api/conversations/{conv}", headers=h2).status_code == 404
+    assert requests.delete(server + f"/api/conversations/{conv}").status_code == 401
+    # the owner can
+    r = requests.delete(server + f"/api/conversations/{conv}", headers=h1)
+    assert r.status_code == 200 and r.json()["deleted"] == conv
+    assert conv not in [c["id"] for c in requests.get(server + "/api/conversations", headers=h1).json()]
+    assert requests.get(server + f"/api/conversations/{conv}/messages", headers=h1).status_code == 404
+    admin = login(server, "admin", "admin123")
+    assert all(f["comment"] != "to be deleted" for f in requests.get(server + "/api/admin/feedback", headers=admin).json())
+    # deleting again is a clean 404
+    assert requests.delete(server + f"/api/conversations/{conv}", headers=h1).status_code == 404

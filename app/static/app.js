@@ -87,8 +87,40 @@ $$(".tab").forEach((t) => t.onclick = () => switchTab(t.dataset.tab));
 /* ----------------------------------------------------------- conversations */
 async function loadConversations() {
   const list = await (await api("/api/conversations")).json();
-  $("#conv-list").innerHTML = list.map((c) => `<li><button data-id="${c.id}" class="${c.id === state.conv ? "active" : ""}" title="${esc(c.title)}">${esc(c.title || "Chat " + c.id)}</button></li>`).join("");
-  $$("#conv-list button").forEach((b) => b.onclick = () => openConversation(+b.dataset.id));
+  $("#conv-list").innerHTML = list.length ? list.map((c) => `<li class="${c.id === state.conv ? "active" : ""}">
+      <button class="conv-open" data-id="${c.id}" title="${esc(c.title)}">${esc(c.title || "Chat " + c.id)}</button>
+      <button class="conv-del" data-id="${c.id}" title="Delete this chat" aria-label="Delete chat: ${esc(c.title)}">🗑</button>
+    </li>`).join("") : `<li class="conv-empty muted small">No chats yet.</li>`;
+  $$("#conv-list .conv-open").forEach((b) => b.onclick = () => openConversation(+b.dataset.id));
+  $$("#conv-list .conv-del").forEach((b) => b.onclick = (e) => { e.stopPropagation(); confirmDelete(b.closest("li"), +b.dataset.id); });
+}
+
+// Two-step delete inside the list item (no browser pop-up): 🗑 → "Delete? Yes / No"
+function confirmDelete(li, id) {
+  const title = $(".conv-open", li).textContent;
+  li.classList.add("confirming");
+  li.innerHTML = `<span class="conv-ask" title="${esc(title)}">Delete this chat?</span>
+    <button class="conv-yes" aria-label="Yes, delete">Delete</button><button class="conv-no" aria-label="Cancel">Cancel</button>`;
+  $(".conv-no", li).onclick = () => loadConversations();
+  $(".conv-yes", li).onclick = async () => {
+    try {
+      await api(`/api/conversations/${id}`, { method: "DELETE" });
+      if (state.conv === id) {
+        state.conv = null;
+        $("#messages").querySelectorAll(".msg").forEach((m) => m.remove());
+        $("#empty-state").classList.remove("hidden");
+        closeViewer();
+      }
+    } catch (err) { alertBox(err.message); }
+    loadConversations();
+  };
+  $(".conv-yes", li).focus();
+}
+
+function alertBox(msg) {
+  const el = document.createElement("div");
+  el.className = "msg bot"; el.innerHTML = `<div class="block warn">${esc(msg)}</div>`;
+  $("#messages").appendChild(el); scrollDown();
 }
 
 async function openConversation(id) {
