@@ -33,43 +33,25 @@ async function png(svg, w, h) {
   return "image/png;base64," + buf.toString("base64");
 }
 
-function roadSvg(variant) {
-  // Deep-green field, a perspective road with amber centre dashes, chainage ticks.
+function bgSvg(variant) {
+  // Deep green gradient, faint topographic contours, dot grid and one warm glow.
   const W = 1920, H = 1080;
-  const vx = variant === "title" ? 1480 : 1720, vy = variant === "title" ? 380 : 840;
-  const leftBase = variant === "title" ? 980 : 1380, rightBase = variant === "title" ? 2080 : 2120;
-  let dashes = "";
-  for (let i = 0; i < 9; i++) {
-    const t0 = Math.pow(i / 9, 1.8), t1 = Math.pow((i + 0.45) / 9, 1.8);
-    const y0 = vy + (H - vy) * t0, y1 = vy + (H - vy) * t1;
-    const x0 = vx + ((leftBase + rightBase) / 2 - vx) * t0, x1 = vx + ((leftBase + rightBase) / 2 - vx) * t1;
-    const w0 = 2 + 26 * t0, w1 = 2 + 26 * t1;
-    dashes += `<polygon points="${x0 - w0 / 2},${y0} ${x0 + w0 / 2},${y0} ${x1 + w1 / 2},${y1} ${x1 - w1 / 2},${y1}" fill="#${AMBER}" opacity="0.95"/>`;
-  }
-  let ticks = "";
-  for (let i = 1; i < 7; i++) {
-    const t = Math.pow(i / 7, 1.8), y = vy + (H - vy) * t;
-    const xl = vx + (leftBase - vx) * t, xr = vx + (rightBase - vx) * t;
-    ticks += `<line x1="${xl - 40 * t}" y1="${y}" x2="${xl - 8}" y2="${y}" stroke="#8CC2A8" stroke-opacity="0.45" stroke-width="${1 + 3 * t}"/>`;
-    ticks += `<line x1="${xr + 8}" y1="${y}" x2="${xr + 40 * t}" y2="${y}" stroke="#8CC2A8" stroke-opacity="0.45" stroke-width="${1 + 3 * t}"/>`;
-  }
+  const gx = variant === "title" ? 1500 : 420, gy = variant === "title" ? 620 : 900;
   let contours = "";
-  for (let i = 0; i < 14; i++) {
-    contours += `<path d="M -50 ${120 + i * 70} Q 600 ${40 + i * 70} 1200 ${160 + i * 70} T 2000 ${110 + i * 70}" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="2"/>`;
+  for (let i = 0; i < 18; i++) {
+    const r = 120 + i * 70;
+    contours += `<ellipse cx="${variant === "title" ? 1650 : 260}" cy="${variant === "title" ? 980 : 120}" rx="${r * 1.45}" ry="${r}" fill="none" stroke="#FFFFFF" stroke-opacity="${0.05 - i * 0.002}" stroke-width="1.6"/>`;
   }
+  let dots = "";
+  for (let x = 40; x < W; x += 48) for (let y = 40; y < H; y += 48) dots += `<circle cx="${x}" cy="${y}" r="1.3" fill="#FFFFFF" fill-opacity="0.045"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173F33"/><stop offset="1" stop-color="#0C241D"/></linearGradient>
-      <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A322E" stop-opacity="0.2"/><stop offset="1" stop-color="#1E2522"/></linearGradient>
-      <radialGradient id="glow" cx="${vx / W}" cy="${vy / H}" r="0.35"><stop offset="0" stop-color="#${AMBER}" stop-opacity="0.22"/><stop offset="1" stop-color="#${AMBER}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#18493B"/><stop offset="0.55" stop-color="#11362C"/><stop offset="1" stop-color="#0A211B"/></linearGradient>
+      <radialGradient id="glow" cx="${gx / W}" cy="${gy / H}" r="0.45"><stop offset="0" stop-color="#${AMBER}" stop-opacity="0.20"/><stop offset="1" stop-color="#${AMBER}" stop-opacity="0"/></radialGradient>
     </defs>
     <rect width="${W}" height="${H}" fill="url(#bg)"/>
-    ${contours}
+    ${dots}${contours}
     <rect width="${W}" height="${H}" fill="url(#glow)"/>
-    <polygon points="${vx - 6},${vy} ${vx + 6},${vy} ${rightBase},${H} ${leftBase},${H}" fill="url(#road)"/>
-    <line x1="${vx - 6}" y1="${vy}" x2="${leftBase}" y2="${H}" stroke="#E9EDE8" stroke-opacity="0.55" stroke-width="5"/>
-    <line x1="${vx + 6}" y1="${vy}" x2="${rightBase}" y2="${H}" stroke="#E9EDE8" stroke-opacity="0.55" stroke-width="5"/>
-    ${dashes}${ticks}
   </svg>`;
 }
 
@@ -87,23 +69,23 @@ async function icon(Comp, color, size = 256) {
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   const C = pres.SchemeColor;
 
-  const BG_TITLE = await png(roadSvg("title"), 1920, 1080);
-  const BG_CLOSE = await png(roadSvg("close"), 1920, 1080);
+  const BG_TITLE = await png(bgSvg("title"), 1920, 1080);
+  const BG_CLOSE = await png(bgSvg("close"), 1920, 1080);
 
   // -------------------------------------------------------------- layouts --
   pres.defineSlideMaster({
     title: "HERO",
     background: { data: BG_TITLE },
     objects: [
-      { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 1.55, w: 7.6, h: 2.2, fontSize: 44, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
-      { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.95, w: 7.0, h: 1.2, fontSize: 17, color: "CFE3D8", valign: "top", align: "left", margin: 0 }, text: "" } },
+      { placeholder: { options: { name: "title", type: "title", x: 0.75, y: 1.45, w: 5.6, h: 2.25, fontSize: 42, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
+      { placeholder: { options: { name: "body", type: "body", x: 0.75, y: 3.9, w: 5.4, h: 1.3, fontSize: 15, color: "CFE3D8", valign: "top", align: "left", margin: 0 }, text: "" } },
     ],
   });
   pres.defineSlideMaster({
     title: "CLOSE",
     background: { data: BG_CLOSE },
     objects: [
-      { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 0.55, w: 11.7, h: 0.9, fontSize: 38, bold: true, color: C.background1, valign: "middle", align: "left", margin: 0 }, text: "" } },
+      { placeholder: { options: { name: "title", type: "title", x: 0.75, y: 1.3, w: 6.0, h: 1.3, fontSize: 60, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
     ],
   });
   pres.defineSlideMaster({
@@ -167,18 +149,30 @@ async function icon(Comp, color, size = 256) {
   // ================================================================ 1 HERO
   pres.addSection({ title: "Introduction" });
   let s = pres.addSlide({ masterName: "HERO", sectionTitle: "Introduction" });
-  txt(s, "FULL STACK CASE STUDY  ·  ASSIGNMENT 3  ·  RAG", { x: 0.8, y: 1.05, w: 7.5, h: 0.35, fontSize: 12, bold: true, color: AMBER, charSpacing: 3 });
-  s.addText("Project document assistant with cited answers", { placeholder: "title" });
-  s.addText("Answers only from the project's documents, cites the document and page for every statement, applies the latest amended rule, and never shows a user a document they may not see.", { placeholder: "body" });
-  [["4 / 4", "variants built"], ["62", "automated tests"], ["32 / 32", "eval pages in top 5"]].forEach(([v, k], i) => {
-    const x = 0.8 + i * 2.45;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.35, w: 2.25, h: 1.25, rectRadius: 0.1, fill: { color: "FFFFFF", transparency: 90 }, line: { color: "8CC2A8", width: 0.75, transparency: 40 }, objectName: "stat glass" });
-    txt(s, v, { x: x + 0.2, y: 5.45, w: 1.9, h: 0.65, fontSize: 30, bold: true, color: AMBER, fontFace: "Cambria" });
-    txt(s, k, { x: x + 0.2, y: 6.1, w: 1.9, h: 0.35, fontSize: 12, color: "CFE3D8" });
+  txt(s, "ASSIGNMENT 3  ·  RAG DOCUMENT ASSISTANT", { x: 0.75, y: 1.0, w: 5.8, h: 0.35, fontSize: 12, bold: true, color: AMBER, charSpacing: 3 });
+  s.addText("Cited answers from the project's documents", { placeholder: "title" });
+  s.addText("Every statement cited to a document and page. The latest amended rule applied. Restricted documents never shown.", { placeholder: "body" });
+  [["4 / 4", "variants"], ["62", "tests"], ["32 / 32", "eval hits"]].forEach(([v, k], i) => {
+    const x = 0.75 + i * 1.85;
+    txt(s, v, { x, y: 5.35, w: 1.75, h: 0.6, fontSize: 28, bold: true, color: "FFFFFF", fontFace: "Cambria" });
+    txt(s, k.toUpperCase(), { x, y: 5.95, w: 1.75, h: 0.3, fontSize: 10.5, bold: true, color: "8CC2A8", charSpacing: 2 });
   });
-  txt(s, [{ text: "LIVE  ", options: { bold: true, color: AMBER, charSpacing: 2 } }, { text: LIVE, options: { color: "E9EDE8" } }],
-    { x: 0.8, y: 6.8, w: 7.0, h: 0.3, fontSize: 12 });
-  s.addNotes("Introduce the assignment: a chatbot over a road project's contract, specification, quality manual, circulars and minutes. Three headline numbers: all four variants, 62 tests, 32 of 32 evaluation pages retrieved. It is live on Render.");
+  s.addShape(pres.shapes.LINE, { x: 0.75, y: 5.2, w: 5.3, h: 0, line: { color: "8CC2A8", width: 0.75, transparency: 55 }, objectName: "divider" });
+  txt(s, [{ text: "LIVE   ", options: { bold: true, color: AMBER, charSpacing: 2 } }, { text: LIVE, options: { color: "E9EDE8" } }],
+    { x: 0.75, y: 6.6, w: 6.0, h: 0.3, fontSize: 12 });
+  // product shot: browser window with floating tags
+  const hx = 6.85, hy = 1.15, hw = 6.0;
+  const hh = browserShot(s, "02_amended_rule_and_followup.png", hx, hy, hw, "The assistant applying an amended rule with citations");
+  const tag = (x, y, w, fill, dotCol, t1, t2) => {
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 0.52, rectRadius: 0.26, fill: { color: fill }, line: { color: fill },
+      shadow: { type: "outer", color: "000000", opacity: 0.35, blur: 10, offset: 3, angle: 90 }, objectName: "floating tag" });
+    s.addShape(pres.shapes.OVAL, { x: x + 0.17, y: y + 0.18, w: 0.16, h: 0.16, fill: { color: dotCol }, line: { color: dotCol }, objectName: "tag dot" });
+    txt(s, [{ text: t1 + "  ", options: { bold: true } }, { text: t2 }], { x: x + 0.42, y, w: w - 0.5, h: 0.52, fontSize: 11, color: "1B2420", valign: "middle" });
+  };
+  tag(hx - 0.5, hy + 1.05, 2.15, "FFFFFF", HEX.accent1, "Latest rule", "applied");
+  tag(hx - 0.5, hy + hh - 0.45, 2.45, "FFFFFF", HEX.accent4, "SPEC · p. 6", "clause 4.12.3");
+  tag(hx + 2.4, hy + hh - 0.2, 2.6, "FFF4D6", AMBER, "CIR-01 · p. 1", "98 % → 100 %");
+  s.addNotes("Introduce the assignment: a chatbot over a road project's contract, specification, quality manual, circulars and minutes. The screenshot is the real app applying an amended rule. Headline numbers: all four variants, 62 tests, 32 of 32 evaluation pages retrieved. It is live on Render.");
 
   // ============================================================ 2 PROBLEM
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Introduction" });
@@ -435,33 +429,40 @@ async function icon(Comp, color, size = 256) {
   // ============================================================== 12 CLOSE
   pres.addSection({ title: "Close" });
   s = pres.addSlide({ masterName: "CLOSE", sectionTitle: "Close" });
-  s.addText("Assumptions and next steps", { placeholder: "title" });
-  const panels = [
-    ["Assumptions", [
-      "Documents belong to ALL or one package; head office and admin see everything",
-      "A circular amends one named clause of one document, from its effective date",
-      "Rank: contract > spec > quality manual > minutes / letters > plans",
-    ]],
-    ["Next steps", [
-      "Load the Rodic set and rerun the evaluation with the panel's key",
-      "Persistent disk on a paid plan; Postgres + pgvector beyond ~100k chunks",
-    ]],
-  ];
-  panels.forEach(([h, items], i) => {
-    const x = 0.8 + i * 6.0, w = 5.7;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.75, w, h: 2.7, rectRadius: 0.12, fill: { color: "0C241D", transparency: 10 }, line: { color: "8CC2A8", width: 0.75, transparency: 50 }, objectName: "glass panel" });
-    txt(s, h.toUpperCase(), { x: x + 0.3, y: 1.95, w: w - 0.6, h: 0.35, fontSize: 12, bold: true, color: AMBER, charSpacing: 3 });
-    s.addText(items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })),
-      { isTextBox: true, x: x + 0.3, y: 2.4, w: w - 0.6, h: 1.95, fontSize: 14, color: "E9EDE8", paraSpaceAfter: 8, margin: 0, valign: "top" });
+  txt(s, "QUESTIONS AND THE LIVE CHANGE ARE WELCOME", { x: 0.75, y: 0.95, w: 6.0, h: 0.35, fontSize: 12, bold: true, color: AMBER, charSpacing: 3 });
+  s.addText("Thank you", { placeholder: "title" });
+  txt(s, "Cited answers, the latest rule, and access control applied inside the search.", { x: 0.75, y: 2.75, w: 5.6, h: 0.8, fontSize: 16, color: "CFE3D8" });
+  [[ic.globe, "LIVE DEMO", LIVE, "demo users are on the login page"], [ic.github, "SOURCE CODE", REPO, "README, tests, evaluation, this deck"]].forEach(([img, h, v, sub], i) => {
+    const y = 3.95 + i * 1.3;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.75, y, w: 6.2, h: 1.08, rectRadius: 0.12, fill: { color: "FFFFFF", transparency: 92 }, line: { color: "8CC2A8", width: 0.75, transparency: 55 }, objectName: "link card" });
+    disc(s, img, 0.98, y + 0.22, 0.64, AMBER);
+    txt(s, h, { x: 1.85, y: y + 0.14, w: 4.6, h: 0.28, fontSize: 10.5, bold: true, color: AMBER, charSpacing: 2 });
+    txt(s, v, { x: 1.85, y: y + 0.4, w: 4.95, h: 0.32, fontSize: 12, bold: true, color: "FFFFFF" });
+    txt(s, sub, { x: 1.85, y: y + 0.72, w: 4.6, h: 0.28, fontSize: 11, color: "A9C9B9" });
   });
-  [[ic.globe, "Live demo", LIVE], [ic.github, "Code", REPO]].forEach(([img, h, v], i) => {
-    const x = 0.8 + i * 6.0;
-    disc(s, img, x, 4.85, 0.55, AMBER);
-    txt(s, h, { x: x + 0.7, y: 4.83, w: 5, h: 0.3, fontSize: 12, bold: true, color: AMBER });
-    txt(s, v, { x: x + 0.7, y: 5.12, w: 5.2, h: 0.35, fontSize: 13, color: "FFFFFF" });
-  });
-  txt(s, "Thank you · questions and live change welcome", { x: 0.8, y: 6.35, w: 7, h: 0.4, fontSize: 16, italic: true, color: "CFE3D8", fontFace: "Cambria" });
-  s.addNotes("Close on assumptions (all written in the README) and next steps. Invite the live change.");
+  // right panel: assumptions and next steps
+  const px = 7.25, pw = 5.35;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y: 1.0, w: pw, h: 5.5, rectRadius: 0.15, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" },
+    shadow: { type: "outer", color: "000000", opacity: 0.35, blur: 14, offset: 4, angle: 90 }, objectName: "summary panel" });
+  const section = (y, label, col, items) => {
+    txt(s, label, { x: px + 0.4, y, w: pw - 0.8, h: 0.3, fontSize: 11, bold: true, color: col, charSpacing: 3 });
+    items.forEach((t, j) => {
+      const yy = y + 0.45 + j * 0.72;
+      s.addShape(pres.shapes.OVAL, { x: px + 0.42, y: yy + 0.07, w: 0.16, h: 0.16, fill: { color: col }, line: { color: col }, objectName: "bullet dot" });
+      txt(s, t, { x: px + 0.75, y: yy, w: pw - 1.15, h: 0.65, fontSize: 13 });
+    });
+  };
+  section(1.35, "ASSUMPTIONS", HEX.accent1, [
+    "Each document belongs to ALL or one package; head office and admin see everything",
+    "A circular amends one named clause of one document, from its effective date",
+    "Rank: contract > spec > quality manual > minutes / letters > plans",
+  ]);
+  s.addShape(pres.shapes.LINE, { x: px + 0.4, y: 4.0, w: pw - 0.8, h: 0, line: { color: "E3E7E1", width: 1 }, objectName: "divider" });
+  section(4.25, "NEXT STEPS", AMBER, [
+    "Load the Rodic set and rerun the evaluation with the panel's key",
+    "Persistent disk on a paid plan; Postgres + pgvector beyond ~100k chunks",
+  ]);
+  s.addNotes("Close on the assumptions (all written in the README) and next steps. Give the live link and invite questions and the live change.");
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
