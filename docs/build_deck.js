@@ -155,7 +155,7 @@ async function icon(Comp, color, size = 256) {
     { text: "Get the rule in force.", options: { color: AMBER } },
   ], { placeholder: "title" });
   s.addText("A RAG assistant for road-project engineers. Every answer cites the exact document and page, applies the latest circular, and never reveals a document you aren't cleared to see.", { placeholder: "body" });
-  [["4 / 4", "variants built"], ["62", "automated tests"], ["32 / 32", "right page in top 5"]].forEach(([v, k], i) => {
+  [["4 / 4", "variants built"], ["65", "automated tests"], ["32 / 32", "right page in top 5"]].forEach(([v, k], i) => {
     const x = 0.75 + i * 1.85;
     txt(s, v, { x, y: 5.35, w: 1.75, h: 0.6, fontSize: 28, bold: true, color: "FFFFFF", fontFace: "Cambria" });
     txt(s, k.toUpperCase(), { x, y: 5.95, w: 1.8, h: 0.5, fontSize: 9.5, bold: true, color: "8CC2A8", charSpacing: 1.5 });
@@ -175,7 +175,7 @@ async function icon(Comp, color, size = 256) {
   tag(hx - 0.5, hy + 1.05, 2.15, "FFFFFF", HEX.accent1, "Latest rule", "applied");
   tag(hx - 0.5, hy + hh - 0.45, 2.45, "FFFFFF", HEX.accent4, "SPEC · p. 6", "clause 4.12.3");
   tag(hx + 2.4, hy + hh - 0.2, 2.6, "FFF4D6", AMBER, "CIR-01 · p. 1", "98 % → 100 %");
-  s.addNotes("Engineers search thousands of PDF pages and often apply a clause that a later circular has changed. This assistant answers only from the documents, cites document and page, and applies the rule in force. The screenshot is the real app applying an amended rule. Headline numbers: all four variants, 62 tests, 32 of 32 evaluation pages retrieved. It is live on Render.");
+  s.addNotes("Engineers search thousands of PDF pages and often apply a clause that a later circular has changed. This assistant answers only from the documents, cites document and page, and applies the rule in force. The screenshot is the real app applying an amended rule. Headline numbers: all four variants, 65 tests, 32 of 32 evaluation pages retrieved. It is live on Render.");
 
   // ============================================================ 2 PROBLEM
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Introduction" });
@@ -405,9 +405,9 @@ async function icon(Comp, color, size = 256) {
   // ============================================================== 11 TESTS
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Variants and results" });
   kicker(s, "Quality");
-  s.addText("62 automated tests, security and robustness", { placeholder: "title" });
-  s.addChart(pres.charts.BAR, [{ name: "Tests", labels: ["Answers, replace, follow-ups", "Variants A–D", "Chunking & OCR", "HTTP API security", "Access filter", "Amendment rule", "Config"],
-    values: [19, 12, 8, 8, 7, 6, 2] }], {
+  s.addText("65 automated tests, security and robustness", { placeholder: "title" });
+  s.addChart(pres.charts.BAR, [{ name: "Tests", labels: ["Answers, replace, follow-ups", "Variants A–D", "HTTP API security", "Chunking & OCR", "Access filter", "Amendment rule", "Config"],
+    values: [21, 12, 9, 8, 7, 6, 2] }], {
     x: 0.6, y: 1.6, w: 6.0, h: 4.9, barDir: "bar", chartColors: [AMBER], showValue: true, dataLabelPosition: "outEnd",
     dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFontSize: 12, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
     catAxisLabelColor: HEX.dk1, catAxisLabelFontSize: 12, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
