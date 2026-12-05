@@ -27,7 +27,7 @@ key**, see sections 1 and 2.
 |---|---|
 | Repository and README | this page |
 | Presentation (12 slides) | [`docs/RDHIP_Document_Assistant.pptx`](docs/RDHIP_Document_Assistant.pptx) |
-| Screen recording (3–5 min) | *add the video link here* |
+| Screen recording (3–5 min) | [Watch on Google Drive](https://drive.google.com/file/d/1EyJyTY1yxiOdVLWwYMG0ihwwlRM6n4pX/view?usp=sharing) |
 | Live demo | https://rdhip-document-assistant.onrender.com |
 
 It implements **all four variants (A, B, C and D)**, because the variant had not been assigned when this was built.
